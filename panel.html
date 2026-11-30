@@ -11,9 +11,13 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.17
+   PANEL · DA BOX                                                 v2.18
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (productos).
+   v2.18: ⚡ más rápido (30/11: se colgaba en "Entrando…" y en Precios). Entra con las secciones livianas; 💳 Cobros y 🔍 Control se piden
+          recién al abrirlas (script v3.64; con un script anterior viene todo junto, como antes). Espera hasta 90 s y NO reintenta solo
+          (el reintento le sumaba otro cálculo igual a la planilla) · si tarda: aviso con ↻ Reintentar (también en Precios) · el
+          refresco cada 5 min trae solo lo liviano · base.js?v=8 (v1.6).
    v2.17: 📚 LISTAS (encargado y compras · script v3.63): pedidos por día, en qué están (por presupuestar → entregadas), señas,
           ✔ para controlar (ver productos, Controlado / Corregir con nota) y 📦 total a preparar. Sigue el filtro de sucursal.
    v2.16.1: pdf.js en comun/ (pdf.min.mjs, pdf.worker.min.mjs), donde quedó en el repo · si el PDF no se puede leer lo dice (antes decía "escaneado").
@@ -194,7 +198,7 @@ iframe.embebido{width:100%;height:calc(100vh - 120px);min-height:520px;border:0;
 </main>
 </div>
 
-<script src="comun/base.js?v=7"></script>
+<script src="comun/base.js?v=8"></script>
 <script>
 (()=>{
 "use strict";
@@ -222,13 +226,41 @@ const REFRESCO_MIN = 5;                                      // se actualiza sol
    2. DATOS, NAVEGACIÓN Y FILTROS
    ===================================================================== */
 let D = null, dias = +leerLS("dias", 30) || 30, suc = "TODAS", tab = null, cargando = false, rango = null;   // rango: [desde, hasta] (yyyy-mm-dd) o null
-const cargar = () => LA.api("panel", rango ? {dias, desde:rango[0], hasta:rango[1]} : {dias});
+/* v2.18 · ⚡ el login trae solo lo liviano; 💳 Cobros y 🔍 Control (lo pesado: banco, QR, Payway) se piden al abrirlos */
+const PESADAS = ["cobros","control"], LIVIANAS = "vivo,ventas,mensual,cierres,sobres,productos";
+const ESPERA = {_tiempo: 90000, _sinReintento: 1};          // hasta 90 s, sin reintento automático (el reintento duplicaba el trabajo de la planilla)
+const perParams = () => rango ? {dias, desde:rango[0], hasta:rango[1]} : {dias};
+const perKey = () => rango ? rango.join("|") : String(dias);
+const cargar = () => LA.api("panel", {...perParams(), solo: LIVIANAS, ...ESPERA}).then(d => { if(d.control) d._ctrlKey = perKey(); return d; });   // script viejo: trae todo
 async function actualizar(){
   if(cargando) return; cargando = true; $("#bAct").textContent = "Cargando…";
-  try{ D = LA.demo ? datosDemo() : await cargar(); $("#aviso").textContent = AVISO_DEMO; $("#aviso").hidden = !LA.demo; armarNav(); render(); }
-  catch(e){ if(e === "clave"){ LA.salir(LA.ERR.clave); return; } $("#aviso").hidden = false; $("#aviso").textContent = (LA.ERR[e] || "No se pudo cargar.") + " Se muestran los últimos datos."; }
+  try{ const prev = D; D = LA.demo ? datosDemo() : await cargar();
+    if(prev && !D.cobros && prev.cobros) D.cobros = prev.cobros;                                                  // Cobros no depende del período
+    if(prev && !D.control && prev.control && prev._ctrlKey === perKey()){ D.control = prev.control; D._ctrlKey = prev._ctrlKey; }
+    $("#aviso").textContent = AVISO_DEMO; $("#aviso").hidden = !LA.demo; armarNav(); render(); }
+  catch(e){ if(e === "clave"){ LA.salir(LA.ERR.clave); return; } $("#aviso").hidden = false;
+    $("#aviso").innerHTML = `${esc((LA.ERR[e] || (e && e.msg) || "No se pudo cargar.") + " Se muestran los últimos datos.")} <button class="btn sm" type="button" id="bReint" style="white-space:nowrap">↻ Reintentar</button>`; }
   finally{ cargando = false; $("#bAct").textContent = "↻ Actualizar"; }
 }
+$("#aviso").addEventListener("click", e => { if(e.target.id === "bReint") actualizar(); });
+let pesCargando = {}, pesError = {}, pesFresco = {};
+const faltaPesada = s => !LA.demo && D && (s === "cobros" ? !D.cobros : (!D.control && !D._ctrlSin) || D._ctrlKey !== perKey());
+async function pesada(s){
+  if(pesCargando[s]) return; pesCargando[s] = true; pesError[s] = null;
+  const key = perKey();
+  try{ const r = await LA.api("panel", {...perParams(), solo: s, fresco: pesFresco[s] ? "1" : "", ...ESPERA}); pesFresco[s] = false;
+    if(s === "cobros") D.cobros = r.cobros || {semanas:[], movimientos:[], liquidaciones:[], hojas:{}};
+    else { D.control = r.control || null; D._ctrlSin = !r.control; D._ctrlKey = key; } }
+  catch(e){ if(e === "clave"){ pesCargando[s] = false; LA.salir(LA.ERR.clave); return; } pesError[s] = LA.ERR[e] || (e && e.msg) || "No se pudo cargar."; }
+  finally{ pesCargando[s] = false; }
+  if(tab === s) render();
+}
+function esperaPesada(s, S){              // muestra "cargando" (o el error con ↻ Reintentar) y pide la sección si hace falta
+  if(pesError[s]){ S.innerHTML = `<div class="card empty">${esc(pesError[s])} <button class="btn sm" type="button" data-reint="${s}" style="white-space:nowrap">↻ Reintentar</button></div>`; return; }
+  S.innerHTML = `<div class="card empty">${s === "cobros" ? "💳 Cargando cobros…" : "🔍 Cargando el control…"} <span class="m">(puede tardar hasta un minuto)</span></div>`;
+  pesada(s);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-reint]"); if(!b) return; pesError[b.dataset.reint] = null; render(); });
 function armarNav(){
   const secs = D.secciones.filter(s => SECCIONES[s]);
   if(["admin","dueno"].includes(D.rol) && !secs.includes("precios")) secs.push("precios");   // cambiar precios: la planilla vuelve a pedir la clave en cada cambio
@@ -258,7 +290,9 @@ $("#rOk").onclick = () => { const d = $("#rD").value, h = $("#rH").value;
   if(!d || !h || d > h) return LA.toast("Elegí Desde y Hasta (Desde antes que Hasta)");
   rango = [d, h]; $("#fRango").hidden = true; actualizar(); };
 $("#fSuc").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; suc = b.dataset.s; render(); });
-$("#bAct").onclick = () => { if(tab === "listas") LI = null; actualizar(); };
+$("#bAct").onclick = () => { if(tab === "listas") LI = null;
+  if(D && PESADAS.includes(tab)){ D[tab] = null; if(tab === "control") D._ctrlSin = false; pesFresco[tab] = true; pesError[tab] = null; }   // v2.18: ↻ en Cobros/Control los recalcula
+  actualizar(); };
 $("#bSalir").onclick = () => LA.salir();
 /* v2.10 · ☀️/🌙: una sola elección por PC (la comparten faltantes y proveedores, incluso adentro del panel) */
 const esOscuro = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
@@ -275,7 +309,8 @@ function render(){
   renderFiltros();
   Object.keys(SECCIONES).forEach(s => $("#s-"+s).hidden = s !== tab);
   $("#titulo").innerHTML = `<i class="emo">${SECCIONES[tab][0]}</i>${SECCIONES[tab][1]}`;
-  $("#sAct").textContent = "Actualizado " + new Date(D.generado).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  const gen = tab === "cobros" && D.cobros && D.cobros.generado ? D.cobros.generado : D.generado;   // v2.18: Cobros dice cuándo se calculó (caché de la planilla)
+  $("#sAct").textContent = "Actualizado " + new Date(gen).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
   ({vivo:rVivo, ventas:rVentas, mensual:rMensual, cierres:rCierres, sobres:rSobres, cobros:rCobros, control:rControl, productos:rProductos, precios:rPrecios, listas:rListas, falt:() => rEmbebido("falt"), prov:() => rEmbebido("prov")})[tab]();
 }
 /* =====================================================================
@@ -702,7 +737,7 @@ async function subirCarga(){
         finally{ LA.LAPIZ(false); }
       }
     }
-    porCargar = []; LA.toast("✓ Cargado · " + hechos.join(" · "), 6000); await actualizar();
+    porCargar = []; LA.toast("✓ Cargado · " + hechos.join(" · "), 6000); if(D) D.cobros = null; await actualizar();   // v2.18: Cobros se vuelve a pedir
   }catch(e){ LA.toast("❌ " + (e.message === "Failed to fetch" ? "Sin conexión o el script no tiene la versión 3.48" : e.message) + (hechos.length ? " · ya se cargó: " + hechos.join(" · ") : ""), 8000); b.disabled = false; b.textContent = "Reintentar"; }
 }
 document.addEventListener("click", e => {
@@ -735,6 +770,7 @@ function transfCard(T){
 }                                     // desde cuánto una diferencia semanal se marca
 const semTxt = w => { const d = new Date(w + "T12:00"); const h = new Date(d); h.setDate(h.getDate() + 6); return `${pad(d.getDate())}/${pad(d.getMonth()+1)} al ${pad(h.getDate())}/${pad(h.getMonth()+1)}`; };
 function rCobros(){
+  if(faltaPesada("cobros")) return esperaPesada("cobros", $("#s-cobros"));   // v2.18
   const C = D.cobros || {semanas:[], movimientos:[], liquidaciones:[], hojas:{}};
   const filas = C.semanas.filter(x => deSuc(x[1])).sort((a,b) => b[0].localeCompare(a[0]) || SUCS.indexOf(a[1]) - SUCS.indexOf(b[1]));
   const viejo = !C.ultimoQR || (Date.now() - new Date(C.ultimoQR + "T12:00").getTime()) > 8*864e5;
@@ -925,6 +961,7 @@ function ctDatos(){
 }
 function rControl(){
   const S = $("#s-control");
+  if(faltaPesada("control")) return esperaPesada("control", S);           // v2.18
   if(!D.control){ S.innerHTML = `<div class="card empty">🔍 La planilla todavía no manda el control (hace falta el script con S2).</div>`; return; }
   const {an, cm, tr, per} = ctDatos(), roja = (x, i) => (x[i] || []).length > 0;
   const suma = (l, i) => l.reduce((a, x) => a + (+x[i] || 0), 0);
@@ -1023,7 +1060,8 @@ async function prCargar(forzar){
   if(LA.demo){ if(!Object.keys(prCostos).length) prCostos = {"779101|Birome BIC azul": [420, "2026-10-20"], "779303|Resma A4 75g Boreal": [4700, "2026-11-01"]}; prCat = prCat || [{cod:"779101", nombre:"Birome BIC azul", cat:"ESCRITURA", precio:900, combo:"3x2400"}, {cod:"779202", nombre:"Cuaderno Rivadavia ABC tapa dura 50h", cat:"CUADERNOS", precio:6900, combo:""},
     {cod:"779303", nombre:"Resma A4 75g Boreal", cat:"RESMAS", precio:9800, combo:"10x92000"}, {cod:"779404", nombre:"Plasticola 40g", cat:"ADHESIVOS", precio:1300, combo:""}]; prCambios = prCambios || []; return; }
   if(prCat && !forzar) return;
-  const [a, b, c] = await Promise.all([LA.api("precios"), LA.api("precio-cambios"), LA.api("precio-costos", {_silencio:true}).catch(() => ({costos:{}}))]);   // costos: script v3.47
+  const E = {_tiempo: 60000, _sinReintento: 1};                                                                   // v2.18: sin reintento automático
+  const [a, b, c] = await Promise.all([LA.api("precios", E), LA.api("precio-cambios", E), LA.api("precio-costos", {_silencio:true, ...E}).catch(() => ({costos:{}}))]);   // costos: script v3.47
   prCat = a.items || []; prCambios = b.cambios || []; prCostos = c.costos || {};
 }
 /* "4500*2,13" "4500x2.13" "+10%" "-5%" "12.500" → número (o null si no se entiende). Solo números y * x + - % : no se ejecuta nada como código */
@@ -1042,7 +1080,9 @@ function prLista(){
 }
 async function rPrecios(){
   const S = $("#s-precios");
-  if(!prCat){ S.innerHTML = `<div class="card empty">Cargando el catálogo…</div>`; try{ await prCargar(); }catch(e){ S.innerHTML = `<div class="card empty">${esc(LA.ERR[e] || "No se pudo cargar el catálogo.")}</div>`; return; } }
+  if(!prCat){ S.innerHTML = `<div class="card empty">Cargando el catálogo…</div>`; try{ await prCargar(); }catch(e){
+    S.innerHTML = `<div class="card empty">${esc(LA.ERR[e] || (e && e.msg) || "No se pudo cargar el catálogo.")} <button class="btn sm" type="button" id="prReint" style="white-space:nowrap">↻ Reintentar</button></div>`;   // v2.18
+    $("#prReint").onclick = () => rPrecios(); return; } }
   S.innerHTML = `<div class="grid"><div class="card">
     <h3><span>Catálogo</span><span><button class="btn sm primary" id="prNuevo" type="button">＋ Producto nuevo</button> <button class="btn sm" id="prCostosBtn" type="button" title="Cargar el costo de varios productos de una factura, por código">🧮 Costos</button> <button class="btn sm" id="prRec" type="button" title="Volver a leer el Catálogo de la planilla">↻</button></span></h3>
     <div class="pr-tanda" id="prTanda" hidden></div>
@@ -1538,7 +1578,7 @@ function datosDemo(){
 const AVISO_DEMO = "🧪 Datos de prueba inventados: no son ventas reales.";
 $("#aviso").textContent = AVISO_DEMO;
 LA.ingreso({app:"Panel de cajas", emoji:"📊", cargar, demo:datosDemo,
-  alEntrar: d => { D = d; $("#aviso").hidden = !LA.demo; armarNav(); render(); }});
+  alEntrar: d => { D = d; if(D.control && !D._ctrlKey) D._ctrlKey = perKey(); $("#aviso").hidden = !LA.demo; armarNav(); render(); }});
 })();
 </script>
 </body>
