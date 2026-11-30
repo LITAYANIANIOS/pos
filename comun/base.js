@@ -1,5 +1,8 @@
 /* =====================================================================
-   COMÚN · PANEL Y COMPRAS · DA BOX                                 v1.5
+   COMÚN · PANEL Y COMPRAS · DA BOX                                 v1.6
+   v1.6: ⚡ LA.api acepta _tiempo (ms que espera antes de dar "tardó"; por defecto 45 s) · lo que empieza con _ ya no viaja a la planilla
+         (es solo para esta página) · con _sinReintento no reintenta solo: el pedido anterior sigue corriendo en Google y el reintento
+         le sumaba otro igual (30/11: el panel se colgaba). Compatible con faltantes y proveedores (siguen con base.js?v=7 o v=8, da igual).
    v1.5: 🔒 todo va por POST (clave, PIN y llave del link en el cuerpo, nunca en la dirección: no queda en historiales ni registros).
          LA.pedir lo usa también faltantes.html. Necesita script v3.51.
    v1.4: "Recordar en este dispositivo" (30 días): la clave queda en ese celular/PC y abre panel, faltantes y proveedores sin volver a pedirla.
@@ -90,17 +93,18 @@ async function pedir(url, cuerpo, signal){
 async function api(accion, params={}, intento=1){
   if(intento === 1 && !params._silencio){ LAPIZ(true); try{ return await api(accion, params, 1.5); } finally{ LAPIZ(false); } }
   if(intento === 1.5) intento = 1;
-  if(params._silencio){ params = {...params}; delete params._silencio; }
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+  const op = {}, cuerpo = {};                                                 // v1.6: _silencio · _tiempo · _sinReintento son para esta página, no viajan
+  Object.keys(params).forEach(k => { (k.charAt(0) === "_" ? op : cuerpo)[k] = params[k]; });
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), op._tiempo > 0 ? op._tiempo : 45000);
   try{
-    const j = await pedir(url, {accion, clave, ...params}, ctl.signal);       // v1.5: POST
+    const j = await pedir(url, {accion, clave, ...cuerpo}, ctl.signal);       // v1.5: POST
     if(j.error === "clave incorrecta") throw "clave";
     if(j.error) throw {tipo:"respuesta", msg:j.error};
     return j;
   }catch(e){
     if(e && e.tipo === "respuesta") throw e;
     const tipo = typeof e === "string" ? e : e && e.name === "AbortError" ? "tiempo" : navigator.onLine === false ? "internet" : "url";
-    if(intento === 1 && (tipo === "tiempo" || tipo === "url") && navigator.onLine !== false && !params._sinReintento) return api(accion, params, 2);
+    if(intento === 1 && (tipo === "tiempo" || tipo === "url") && navigator.onLine !== false && !op._sinReintento) return api(accion, params, 2);
     throw tipo;
   }finally{ clearTimeout(t); }
 }
