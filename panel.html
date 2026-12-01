@@ -11,9 +11,13 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.19
+   PANEL · DA BOX                                                 v2.20
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (productos).
+   v2.20: 🏷️ Precios: hasta 50 CÓDIGOS DE BARRAS por producto (antes la planilla cortaba en 10 sin avisar · script v3.65). En ▾:
+          cuadro de 3 renglones para ver y corregir, con cuántos códigos tiene, y debajo "📷 Escaneá un código + Enter" que lo suma al
+          final (no se pega a otro ni se repite). Con más de 50 no deja guardar y lo marca en rojo (también en la tanda de altas). Si la
+          planilla tiene un script anterior y guarda menos códigos, avisa cuáles se cortaron.
    v2.19: 🏷️ Precios: ETIQUETAS para imprimir (botón 🏷️ en cada producto; combo desde ▾) con el mismo diseño que la caja
           (comun/etiquetas.js v1.0) · tamaño 5×3, 7×4 o 10×6 · 👁 Ver e 🖨 Imprimir en hoja A4 · si el producto tiene un cambio sin
           guardar, primero hay que guardarlo (la etiqueta no puede salir con otro precio que el de la caja) · ✏️ NOMBRE del producto en ▾
@@ -141,7 +145,7 @@ tr.sb-abierto td{background:var(--surface-2)}
 .pr-t .prev .sube{color:var(--bad)} .pr-t .prev .baja{color:var(--ok)} .pr-t .prev .ojo{color:var(--bad);font-weight:700}
 .pr-det-tr td{background:var(--surface-2);padding:10px 12px}
 .pr-det{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
-.pr-det label{display:grid;gap:3px;font-size:12px;font-weight:600;color:var(--muted)} .pr-det .inp-c{width:130px} .pr-det .inp-a{width:220px}
+.pr-det label{display:grid;gap:3px;font-size:12px;font-weight:600;color:var(--muted)} .pr-det .inp-c{width:130px} .pr-det .inp-a{width:min(100%,520px);resize:vertical;font-family:inherit;line-height:1.35} .pr-det .lab-a{flex:1 1 320px} .pr-det .add-a{width:min(100%,520px);margin-top:4px}
 .pr-det .pr-lista{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px} .pr-det .pr-lista:empty{display:none}
 .pr-det .off{margin-left:auto} .pr-det .inp-n{width:min(100%,420px)}
 .pr-etq{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--accent-soft);border-radius:var(--r);padding:8px 12px;margin-bottom:12px;font-size:13px}
@@ -1065,6 +1069,9 @@ const PCT_OJO = 40;                  // un cambio mayor a esto (%) pide confirma
 let prCat = null, prBusca = "", prCambios = null, prHechos = {}, prConfirmar = null, prCostos = {};
 const prCats = () => [...new Set((prCat || []).map(p => String(p.cat || "").toUpperCase()).filter(Boolean))].sort();   // lista cerrada de categorías
 const prK = p => p.cod + "|" + p.nombre;
+const MAX_COD = 50;                                                         // v2.20 · códigos de barras por producto (igual que el script v3.65)
+const nCods = t => String(t || "").split(/[\s,;|]+/).filter(Boolean).length;
+const codsTxt = t => { const n = nCods(t); return n ? `${n} código${n === 1 ? "" : "s"}${n > MAX_COD ? ` · <b class="dif-mal">máximo ${MAX_COD}</b>` : ""}` : ""; };
 async function prCargar(forzar){
   if(LA.demo){ if(!Object.keys(prCostos).length) prCostos = {"779101|Birome BIC azul": [420, "2026-10-20"], "779303|Resma A4 75g Boreal": [4700, "2026-11-01"]}; prCat = prCat || [{cod:"779101", nombre:"Birome BIC azul", cat:"ESCRITURA", precio:900, combo:"3x2400"}, {cod:"779202", nombre:"Cuaderno Rivadavia ABC tapa dura 50h", cat:"CUADERNOS", precio:6900, combo:""},
     {cod:"779303", nombre:"Resma A4 75g Boreal", cat:"RESMAS", precio:9800, combo:"10x92000"}, {cod:"779404", nombre:"Plasticola 40g", cat:"ADHESIVOS", precio:1300, combo:""}]; prCambios = prCambios || []; return; }
@@ -1163,7 +1170,7 @@ function prTabla(){
       ${abierta ? `<tr class="pr-det-tr"><td colspan="7"><div class="pr-det" data-det="${i}">
         <label title="Casi nunca se cambia. Cambia también en las cajas (en hasta 30 min) y en Últimos cambios">Nombre<input class="campo inp-n" data-n="${i}" autocomplete="off" maxlength="120" value="${esc(e.m.nom != null ? e.m.nom : p.nombre)}"></label>
         <label>Combo<input class="campo inp-c" data-c="${i}" autocomplete="off" value="${esc(e.m.combo != null ? e.m.combo : p.combo || "")}" placeholder="3x2500"></label>
-        <label>Códigos de barras<input class="campo inp-a" data-a="${i}" autocomplete="off" spellcheck="false" value="${esc(e.m.alt != null ? e.m.alt : p.alt || "")}" placeholder="779…, 779…"></label>
+        <label class="lab-a">Códigos de barras <span class="m n-a" data-na="${i}" style="font-weight:400">${codsTxt(e.m.alt != null ? e.m.alt : p.alt)}</span><textarea class="campo inp-a" data-a="${i}" rows="3" autocomplete="off" spellcheck="false" placeholder="779…, 779…">${esc(e.m.alt != null ? e.m.alt : p.alt || "")}</textarea><input class="campo add-a" data-adda="${i}" autocomplete="off" spellcheck="false" placeholder="📷 Escaneá (o escribí) un código + Enter para agregarlo"></label>
         <label>Categoría<select class="campo inp-cat" data-k="${i}">${(p.cat ? [] : [""]).concat(prCats()).map(c => `<option value="${esc(c)}" ${c === (e.m.cat != null ? e.m.cat : String(p.cat || "").toUpperCase()) ? "selected" : ""}>${c ? esc(c) : "— sin categoría —"}</option>`).join("")}</select></label>
         ${ETQ.combos(p.combo).length && p.precio > 0 ? `<button class="btn sm" data-etc="${i}" type="button" title="Una etiqueta por cada escalón del combo guardado">🏷️ Etiqueta del combo</button>` : ""}
         <div class="pr-lista" data-lista="${i}"></div>
@@ -1216,10 +1223,12 @@ async function prGuardarTodo(solo){
   const nomMal = ks.map(k => { const p = prDeK(k), n = prNomNuevo(p, prMod[k]); if(n == null) return null;   // v2.19 · ✏️ nombre
     const err = n.length < 3 ? "el nombre es muy corto" : prCat.some(x => x !== p && x.nombre.toLowerCase() === n.toLowerCase()) ? "ya hay otro producto con ese nombre" : ""; if(err) prMod[k].err = err; return err || null; }).filter(Boolean);
   if(nomMal.length){ prTabla(); return LA.toast("Revisá el nombre (en rojo)", 4500); }
+  const codMal = ks.filter(k => { const m = prMod[k]; if(m.alt == null || nCods(m.alt) <= MAX_COD) return false; m.err = `máximo ${MAX_COD} códigos (tiene ${nCods(m.alt)})`; return true; });   // v2.20
+  if(codMal.length){ prTabla(); return LA.toast(`Un producto puede tener hasta ${MAX_COD} códigos de barras (en rojo)`, 4500); }
   const grandes = ks.filter(k => { const p = prDeK(k), e = prEstado(p); return p.precio > 0 && Math.abs(e.precio / p.precio - 1) * 100 >= PCT_OJO; });
   if(grandes.length && !prConfGrande && !solo){ prConfGrande = true; grandes.forEach(k => prMod[k].err = `cambia más de ${PCT_OJO} %`); prTabla();
     return LA.toast(`${grandes.length} precio${grandes.length > 1 ? "s cambian" : " cambia"} más de ${PCT_OJO} % (en rojo). Tocá Guardar de nuevo para confirmar`, 5000); }
-  prGuardando = true; const b = $("#prGuardarT"); let ok = 0, mal = 0;
+  prGuardando = true; const b = $("#prGuardarT"); let ok = 0, mal = 0; const cortados = [];
   for(const k of ks){
     const p = prDeK(k), m = prMod[k], e = prEstado(p); if(b) b.textContent = `Guardando ${ok + mal + 1} de ${ks.length}…`;
     try{
@@ -1229,7 +1238,8 @@ async function prGuardarTodo(solo){
       if(e.precio !== p.precio || combo !== (p.combo || "") || cambiaAlt || cambiaCat || nom){
         const antes = p.precio;
         if(LA.demo) Object.assign(p, {precio:e.precio, combo, ...(cambiaAlt ? {alt} : {}), ...(cambiaCat ? {cat} : {}), ...(nom ? {nombre:nom} : {})});
-        else { const res = await LA.api("precio-editar", {cod:p.cod, nombreOrig:p.nombre, precio:e.precio, combo, ...(cambiaAlt ? {alt} : {}), ...(cambiaCat ? {cat} : {}), ...(nom ? {nombre:nom} : {}), _sinReintento:1}); Object.assign(p, res.item); }
+        else { const res = await LA.api("precio-editar", {cod:p.cod, nombreOrig:p.nombre, precio:e.precio, combo, ...(cambiaAlt ? {alt} : {}), ...(cambiaCat ? {cat} : {}), ...(nom ? {nombre:nom} : {}), _sinReintento:1}); Object.assign(p, res.item);
+          if(cambiaAlt && nCods(res.item.alt) < nCods(alt)) cortados.push(`${p.nombre} (${nCods(res.item.alt)} de ${nCods(alt)})`); }   // v2.20: script viejo → cortó
         prCambios.unshift([ymd(new Date()), new Date().toTimeString().slice(0,5), (ROLES[D.rol] || "") + (e.real > 0 ? " · COSTO" : "") + (nom ? " · NOMBRE" : ""), p.cod, p.nombre, antes, p.precio, p.combo || ""]);
         prHechos[prK(p)] = antes;
       }
@@ -1244,6 +1254,7 @@ async function prGuardarTodo(solo){
   prGuardando = false; prConfGrande = false; prTabla(); prHist(); prEtqBar();
   LA.toast(mal ? `✓ ${ok} guardado${ok === 1 ? "" : "s"} · ${mal} con error (en rojo, siguen sin guardar)` : `✓ ${ok} cambio${ok === 1 ? "" : "s"} guardado${ok === 1 ? "" : "s"} · las cajas los ven en hasta 30 min`, 5000);
   if(!mal){ const q = $("#prQ"); if(q){ q.focus(); q.select(); } }
+  if(cortados.length) setTimeout(() => LA.toast(`⚠️ La planilla guardó menos códigos de los que cargaste: ${cortados.join(" · ")}. Falta publicar el script v3.65 (hasta 50 códigos); después volvé a cargarlos`, 12000), 5200);
 }
 /* v2.19 · 🏷️ ETIQUETAS (diseño y dibujo en comun/etiquetas.js, igual que la caja). La cola guarda QUÉ producto (y qué escalón del combo):
    el nombre y el precio se toman del Catálogo al dibujar, así la etiqueta sale siempre con el precio guardado (el que cobra la caja). */
@@ -1365,6 +1376,7 @@ async function tGuardar(){
     const p = prEval(r.precio || "", 0), precio = p ? p.v : tSug(r);
     r.err = r.nom.trim().length < 3 ? "falta el nombre" : !r.cat ? "elegí la categoría" : !(precio > 0) ? "falta el precio" : "";
     if(!r.err && tanda.findIndex(x => norm(x.nom.trim()) === norm(r.nom.trim())) !== i) r.err = "nombre repetido en la tanda";
+    if(!r.err && nCods(r.alt) > MAX_COD + 1) r.err = `máximo ${MAX_COD} códigos (tiene ${nCods(r.alt)})`;   // v2.20 · +1: sin código propio, el primero pasa a ser el código
   }
   if(tanda.some(r => r.err)){ tRender(); return LA.toast("Revisá las filas marcadas en rojo", 4000); }
   tGuardando = true; const b = $("#tGuardar"); let ok = 0;
@@ -1502,7 +1514,7 @@ $("#s-precios").addEventListener("input", e => {
   if(t.classList.contains("inp-cf")){ prSet(+t.dataset.cf, "costoF", t.value); return prFila(+t.dataset.cf); }
   if(t.classList.contains("inp-p")){ const m = prSet(+t.dataset.i, "manualP", !!t.value.trim()); if(m) m.precio = t.value; t.classList.remove("sug"); return prFila(+t.dataset.i); }
   if(t.classList.contains("inp-c")){ prSet(+t.dataset.c, "combo", t.value); const tr = $(`#prT tr[data-i="${t.dataset.c}"]`); if(tr) tr.classList.toggle("mod", prCambia(prK(prTabla.l[+t.dataset.c]))); return prBarra(); }
-  if(t.classList.contains("inp-a")){ prSet(+t.dataset.a, "alt", t.value); return prBarra(); }
+  if(t.classList.contains("inp-a")){ prSet(+t.dataset.a, "alt", t.value); const na = $(`[data-na="${t.dataset.a}"]`); if(na) na.innerHTML = codsTxt(t.value); return prBarra(); }   // v2.20: cuántos códigos
   if(t.classList.contains("inp-n")){ prSet(+t.dataset.n, "nom", t.value); const tr = $(`#prT tr[data-i="${t.dataset.n}"]`); if(tr) tr.classList.toggle("mod", prCambia(prK(prTabla.l[+t.dataset.n]))); return prBarra(); }   // v2.19
 });
 $("#s-precios").addEventListener("change", e => {
@@ -1517,8 +1529,14 @@ $("#s-precios").addEventListener("keydown", e => {
   const t = e.target;
   if(e.key === "Enter" && (e.ctrlKey || e.metaKey) && t.closest("#prT, #prQ, #prCondW")){ e.preventDefault(); return prGuardarTodo(); }
   if(t.id === "prQ" && (e.key === "ArrowDown" || e.key === "Enter")){ const f = $(".inp-cf"); if(f){ e.preventDefault(); f.focus(); f.select(); } return; }
+  if(t.classList.contains("add-a") && e.key === "Enter"){ e.preventDefault();   // v2.20 · 📷 agregar un código al final de la lista (no se pega a otro)
+    const c = t.value.replace(/[^\w-]/g, ""), ta = $(`textarea.inp-a[data-a="${t.dataset.adda}"]`); t.value = ""; if(!c || !ta) return;
+    const l = ta.value.split(/[\s,;|]+/).filter(Boolean);
+    if(l.some(x => x.replace(/^0+/, "") === c.replace(/^0+/, ""))) return LA.toast(`El código ${c} ya está en este producto`);
+    if(l.length >= MAX_COD) return LA.toast(`Ya tiene ${MAX_COD} códigos: es el máximo`, 4000);
+    ta.value = l.concat(c).join(", "); ta.dispatchEvent(new Event("input", {bubbles:true})); return; }
   if((t.dataset.f === "alt" || t.classList.contains("inp-a")) && e.key === "Enter"){   // lector de códigos: su Enter = "otro código", no guardar
-    e.preventDefault(); if(t.value.trim() && !/,\s*$/.test(t.value)) t.value = t.value.trim() + ", "; return; }
+    e.preventDefault(); if(t.value.trim() && !/,\s*$/.test(t.value)){ t.value = t.value.trim() + ", "; t.dispatchEvent(new Event("input", {bubbles:true})); } return; }
   if(t.closest("#prTanda")){ if(e.key === "Enter" && t.dataset.f !== "alt"){ e.preventDefault(); t.dispatchEvent(new Event("change", {bubbles:true})); } return; }   // Enter = recalcular (guardar es con el botón)
   const cf = t.classList.contains("inp-cf"), ip = t.classList.contains("inp-p"); if(!cf && !ip) return;
   const i = +(cf ? t.dataset.cf : t.dataset.i), cls = cf ? "inp-cf" : "inp-p", ir = d => { const n = $(`#prT tr[data-i="${i + d}"] .${cls}`); if(n){ e.preventDefault(); n.focus(); n.select(); } };
