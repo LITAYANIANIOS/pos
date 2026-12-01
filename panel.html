@@ -11,9 +11,13 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.18
+   PANEL · DA BOX                                                 v2.19
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (productos).
+   v2.19: 🏷️ Precios: ETIQUETAS para imprimir (botón 🏷️ en cada producto; combo desde ▾) con el mismo diseño que la caja
+          (comun/etiquetas.js v1.0) · tamaño 5×3, 7×4 o 10×6 · 👁 Ver e 🖨 Imprimir en hoja A4 · si el producto tiene un cambio sin
+          guardar, primero hay que guardarlo (la etiqueta no puede salir con otro precio que el de la caja) · ✏️ NOMBRE del producto en ▾
+          (excepcional: se guarda con 💾 Guardar cambios; no deja repetir el nombre de otro producto). Sin script nuevo (precio-editar ya lo acepta).
    v2.18: ⚡ más rápido (30/11: se colgaba en "Entrando…" y en Precios). Entra con las secciones livianas; 💳 Cobros y 🔍 Control se piden
           recién al abrirlas (script v3.64; con un script anterior viene todo junto, como antes). Espera hasta 90 s y NO reintenta solo
           (el reintento le sumaba otro cálculo igual a la planilla) · si tarda: aviso con ↻ Reintentar (también en Precios) · el
@@ -139,7 +143,11 @@ tr.sb-abierto td{background:var(--surface-2)}
 .pr-det{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
 .pr-det label{display:grid;gap:3px;font-size:12px;font-weight:600;color:var(--muted)} .pr-det .inp-c{width:130px} .pr-det .inp-a{width:220px}
 .pr-det .pr-lista{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px} .pr-det .pr-lista:empty{display:none}
-.pr-det .off{margin-left:auto}
+.pr-det .off{margin-left:auto} .pr-det .inp-n{width:min(100%,420px)}
+.pr-etq{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--accent-soft);border-radius:var(--r);padding:8px 12px;margin-bottom:12px;font-size:13px}
+.pr-etq b{font-size:14px} .pr-etq .m{margin-right:auto} .pr-etq select{width:auto;padding:5px 8px}
+.pr-etq-prev{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;max-height:360px;overflow:auto} .pr-etq-prev img{display:block;outline:1px dashed var(--line);max-width:100%;height:auto}
+.pr-t .et{margin-right:4px}
 .pr-cond{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--surface-2);border-radius:var(--r);padding:8px 12px;margin-bottom:10px;font-size:13px;font-weight:600}
 .pr-cond .campo{width:auto;padding:5px 8px} .pr-cond label{display:inline-flex;gap:5px;align-items:center;color:var(--muted)} .pr-cond input.campo{width:72px;text-align:right}
 .pr-barra{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--surface);border:2px solid var(--accent);border-radius:var(--r);padding:10px 14px;margin-top:10px;box-shadow:0 -4px 14px rgba(0,0,0,.12)}
@@ -199,6 +207,7 @@ iframe.embebido{width:100%;height:calc(100vh - 120px);min-height:520px;border:0;
 </div>
 
 <script src="comun/base.js?v=8"></script>
+<script src="comun/etiquetas.js?v=1"></script>
 <script>
 (()=>{
 "use strict";
@@ -1090,10 +1099,11 @@ async function rPrecios(){
     <div id="prCondW"></div>
     <p class="note">Buscá → escribí el <b>costo de la factura</b> (si es por bulto: <b>14500/50</b>) → el precio se calcula solo. O escribí el precio: número, <b>+10%</b>, <b>-5%</b>. Los cambios se juntan abajo: <b>💾 Guardar cambios</b> (Ctrl+Enter). Las cajas los toman en hasta 30 min.</p>
     <div class="pr-busca"><input class="campo" id="prQ" autocomplete="off" spellcheck="false" placeholder="🔎 Nombre o código (ej: resma boreal)" value="${esc(prBusca)}"><span class="m" id="prN"></span></div>
+    <div class="pr-etq" id="prEtq" hidden></div><div class="pr-etq-prev" id="prEtqPrev" hidden></div>
     <div class="tw"><table class="pr-t" id="prT"></table></div><div class="pr-barra" id="prBarra" hidden></div><div class="pr-prov" id="prProv" hidden></div></div>
     <div class="card"><h3>Últimos cambios</h3><p class="note">Los hechos desde acá (los que cambies a mano en la planilla no quedan registrados). ↩ vuelve al precio anterior.</p><div class="tw"><table id="prH"></table></div></div></div>`;
   if(!prCond && !(pvD && pvD.provs)) prCond = {prov:-1, desc:0, rec:0, mult:2.13, red:REDONDEO, tmp:1};   // hasta que lleguen las condiciones
-  $("#prCondW").innerHTML = prCondBar(); prTabla(); prHist(); tRender();
+  $("#prCondW").innerHTML = prCondBar(); prTabla(); prHist(); tRender(); prEtqBar();
   const q = $("#prQ"); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
   pvCargar().then(() => { if(prCond && prCond.tmp){ prCond = null; const w = $("#prCondW"); if(w){ w.innerHTML = prCondBar(); (prTabla.l || []).forEach((p, i) => prFila(i)); } } });
 }
@@ -1125,8 +1135,10 @@ function prEstado(p){
 function prCambia(k){
   const p = prDeK(k), m = prMod[k]; if(!p || !m) return false; const e = prEstado(p);
   return e.real > 0 || (e.precio > 0 && e.precio !== p.precio) || (m.combo != null && m.combo !== (p.combo || "")) || (m.alt != null && m.alt.replace(/[,\s]+$/, "") !== (p.alt || ""))
-    || (m.cat != null && m.cat !== String(p.cat || "").toUpperCase());
+    || (m.cat != null && m.cat !== String(p.cat || "").toUpperCase()) || prNomNuevo(p, m) != null;
 }
+/* v2.19 · ✏️ nombre: null si no cambia (vacío o igual = no cambia) */
+const prNomNuevo = (p, m) => { const n = m && m.nom != null ? m.nom.replace(/\s+/g, " ").trim() : ""; return n && n !== p.nombre ? n : null; };
 const prXcls = x => !x ? "m" : x < 1.5 ? "x-mal" : x < 2 ? "x-med" : "x-ok";
 const prXtxt = x => x ? "×" + x.toFixed(2).replace(".", ",") : "—";
 function prCondBar(){
@@ -1147,11 +1159,13 @@ function prTabla(){
       <td class="r c-x"><b class="${prXcls(e.x)}">${prXtxt(e.x)}</b></td>
       <td class="r"><input class="campo num inp-p${e.m.manualP ? "" : e.sug ? " sug" : ""}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${esc(e.m.manualP ? e.m.precio : e.sug ? String(e.sug) : "")}" placeholder="precio"><div class="prev c-prev">${prPrevTxt(p, e)}</div></td>
       <td class="r m">${p.precio > 0 ? money(p.precio) : "abierto"}</td>
-      <td><button class="btn sm ghost" data-ab="${i}" type="button" title="Combo, códigos, categoría, lista del proveedor" aria-expanded="${abierta}">${abierta ? "▴" : "▾"}</button></td></tr>
+      <td class="r" style="white-space:nowrap"><button class="btn sm ghost et" data-et="${i}" type="button" title="Sumar etiqueta para imprimir${p.precio > 0 ? "" : " (precio abierto: no lleva etiqueta)"}"${p.precio > 0 ? "" : " disabled"}>🏷️</button><button class="btn sm ghost" data-ab="${i}" type="button" title="Nombre, combo, códigos, categoría, lista del proveedor" aria-expanded="${abierta}">${abierta ? "▴" : "▾"}</button></td></tr>
       ${abierta ? `<tr class="pr-det-tr"><td colspan="7"><div class="pr-det" data-det="${i}">
+        <label title="Casi nunca se cambia. Cambia también en las cajas (en hasta 30 min) y en Últimos cambios">Nombre<input class="campo inp-n" data-n="${i}" autocomplete="off" maxlength="120" value="${esc(e.m.nom != null ? e.m.nom : p.nombre)}"></label>
         <label>Combo<input class="campo inp-c" data-c="${i}" autocomplete="off" value="${esc(e.m.combo != null ? e.m.combo : p.combo || "")}" placeholder="3x2500"></label>
         <label>Códigos de barras<input class="campo inp-a" data-a="${i}" autocomplete="off" spellcheck="false" value="${esc(e.m.alt != null ? e.m.alt : p.alt || "")}" placeholder="779…, 779…"></label>
         <label>Categoría<select class="campo inp-cat" data-k="${i}">${(p.cat ? [] : [""]).concat(prCats()).map(c => `<option value="${esc(c)}" ${c === (e.m.cat != null ? e.m.cat : String(p.cat || "").toUpperCase()) ? "selected" : ""}>${c ? esc(c) : "— sin categoría —"}</option>`).join("")}</select></label>
+        ${ETQ.combos(p.combo).length && p.precio > 0 ? `<button class="btn sm" data-etc="${i}" type="button" title="Una etiqueta por cada escalón del combo guardado">🏷️ Etiqueta del combo</button>` : ""}
         <div class="pr-lista" data-lista="${i}"></div>
         <button class="btn sm off" data-off="${i}" type="button" title="Deja de aparecer en las cajas (no se borra)">🚫 Desactivar</button></div></td></tr>` : ""}`; }).join("")
     : prBusca.trim() ? `<tr><td class="empty">🔍 No está en el Catálogo. Cargalo desde una lista de abajo o con <b>＋ Producto nuevo</b>.</td></tr>` : "";
@@ -1199,6 +1213,9 @@ async function prGuardarTodo(solo){
   const ks = (solo ? [solo] : Object.keys(prMod)).filter(prCambia); if(!ks.length) return LA.toast("No hay cambios para guardar");
   const malos = ks.filter(k => { const e = prEstado(prDeK(k)); return e.malPrecio || !(e.precio > 0); });
   if(malos.length){ malos.forEach(k => prMod[k].err = "revisá el precio"); prTabla(); return LA.toast("Hay precios que no se entienden: están en rojo", 4500); }
+  const nomMal = ks.map(k => { const p = prDeK(k), n = prNomNuevo(p, prMod[k]); if(n == null) return null;   // v2.19 · ✏️ nombre
+    const err = n.length < 3 ? "el nombre es muy corto" : prCat.some(x => x !== p && x.nombre.toLowerCase() === n.toLowerCase()) ? "ya hay otro producto con ese nombre" : ""; if(err) prMod[k].err = err; return err || null; }).filter(Boolean);
+  if(nomMal.length){ prTabla(); return LA.toast("Revisá el nombre (en rojo)", 4500); }
   const grandes = ks.filter(k => { const p = prDeK(k), e = prEstado(p); return p.precio > 0 && Math.abs(e.precio / p.precio - 1) * 100 >= PCT_OJO; });
   if(grandes.length && !prConfGrande && !solo){ prConfGrande = true; grandes.forEach(k => prMod[k].err = `cambia más de ${PCT_OJO} %`); prTabla();
     return LA.toast(`${grandes.length} precio${grandes.length > 1 ? "s cambian" : " cambia"} más de ${PCT_OJO} % (en rojo). Tocá Guardar de nuevo para confirmar`, 5000); }
@@ -1208,21 +1225,49 @@ async function prGuardarTodo(solo){
     try{
       if(e.real > 0){ if(!LA.demo) await LA.api("precio-costo", {cod:p.cod, nombreOrig:p.nombre, costo:e.real, _sinReintento:1}); prCostos[k] = [e.real, ymd(new Date())]; }
       const combo = m.combo != null ? m.combo.trim() : p.combo || "", alt = m.alt != null ? m.alt.trim().replace(/[,\s]+$/, "") : null, cat = m.cat != null ? m.cat : null;
-      const cambiaAlt = alt != null && alt !== (p.alt || ""), cambiaCat = cat != null && cat !== String(p.cat || "").toUpperCase();
-      if(e.precio !== p.precio || combo !== (p.combo || "") || cambiaAlt || cambiaCat){
+      const cambiaAlt = alt != null && alt !== (p.alt || ""), cambiaCat = cat != null && cat !== String(p.cat || "").toUpperCase(), nom = prNomNuevo(p, m);
+      if(e.precio !== p.precio || combo !== (p.combo || "") || cambiaAlt || cambiaCat || nom){
         const antes = p.precio;
-        if(LA.demo) Object.assign(p, {precio:e.precio, combo, ...(cambiaAlt ? {alt} : {}), ...(cambiaCat ? {cat} : {})});
-        else { const res = await LA.api("precio-editar", {cod:p.cod, nombreOrig:p.nombre, precio:e.precio, combo, ...(cambiaAlt ? {alt} : {}), ...(cambiaCat ? {cat} : {}), _sinReintento:1}); Object.assign(p, res.item); }
-        prCambios.unshift([ymd(new Date()), new Date().toTimeString().slice(0,5), (ROLES[D.rol] || "") + (e.real > 0 ? " · COSTO" : ""), p.cod, p.nombre, antes, p.precio, p.combo || ""]);
+        if(LA.demo) Object.assign(p, {precio:e.precio, combo, ...(cambiaAlt ? {alt} : {}), ...(cambiaCat ? {cat} : {}), ...(nom ? {nombre:nom} : {})});
+        else { const res = await LA.api("precio-editar", {cod:p.cod, nombreOrig:p.nombre, precio:e.precio, combo, ...(cambiaAlt ? {alt} : {}), ...(cambiaCat ? {cat} : {}), ...(nom ? {nombre:nom} : {}), _sinReintento:1}); Object.assign(p, res.item); }
+        prCambios.unshift([ymd(new Date()), new Date().toTimeString().slice(0,5), (ROLES[D.rol] || "") + (e.real > 0 ? " · COSTO" : "") + (nom ? " · NOMBRE" : ""), p.cod, p.nombre, antes, p.precio, p.combo || ""]);
         prHechos[prK(p)] = antes;
       }
-      delete prMod[k]; if(prK(p) !== k){ prMod[prK(p)] && delete prMod[prK(p)]; } ok++;
+      if(prK(p) !== k){                                                          // v2.19: cambió el nombre → el costo guardado y ▾ siguen al producto
+        if(prCostos[k]){ prCostos[prK(p)] = prCostos[k]; delete prCostos[k]; }
+        if(prAbierta === k) prAbierta = prK(p); if(prMod[prK(p)]) delete prMod[prK(p)];
+        prEtq.forEach(x => { if(x.k === k) x.k = prK(p); });
+      }
+      delete prMod[k]; ok++;
     }catch(x){ if(x === "clave"){ prGuardando = false; LA.salir(LA.ERR.clave); return; } m.err = (x && x.msg) || LA.ERR[x] || "no se guardó"; mal++; }
   }
-  prGuardando = false; prConfGrande = false; prTabla(); prHist();
+  prGuardando = false; prConfGrande = false; prTabla(); prHist(); prEtqBar();
   LA.toast(mal ? `✓ ${ok} guardado${ok === 1 ? "" : "s"} · ${mal} con error (en rojo, siguen sin guardar)` : `✓ ${ok} cambio${ok === 1 ? "" : "s"} guardado${ok === 1 ? "" : "s"} · las cajas los ven en hasta 30 min`, 5000);
   if(!mal){ const q = $("#prQ"); if(q){ q.focus(); q.select(); } }
 }
+/* v2.19 · 🏷️ ETIQUETAS (diseño y dibujo en comun/etiquetas.js, igual que la caja). La cola guarda QUÉ producto (y qué escalón del combo):
+   el nombre y el precio se toman del Catálogo al dibujar, así la etiqueta sale siempre con el precio guardado (el que cobra la caja). */
+let prEtq = [], prEtqTam = leerLS("etqTam", "7x4"), prEtqVer = false;
+function prEtqDatos(){
+  return prEtq.map(x => { const p = prDeK(x.k); if(!p || !(p.precio > 0)) return null;
+    if(x.tipo === "combo"){ const t = ETQ.combos(p.combo).find(c => c.q === x.q); return t ? {tipo:"combo", nombre:p.nombre, precio:p.precio, promoQty:t.q, promoPrecio:t.p, cant:x.cant} : null; }
+    return {tipo:"precio", nombre:p.nombre, precio:p.precio, cod:p.cod, cant:x.cant}; }).filter(Boolean);
+}
+function prEtqSumar(p, tipo, q){
+  if(prCambia(prK(p))){ LA.toast("Este producto tiene un cambio sin guardar: tocá 💾 Guardar cambios y después la etiqueta (así sale con el precio que cobra la caja)", 5500); return false; }
+  const ex = prEtq.find(x => x.k === prK(p) && x.tipo === tipo && x.q === q); if(ex) ex.cant++; else prEtq.push({k: prK(p), tipo, q, cant: 1});
+  prEtqBar(); LA.toast(`🏷️ ${p.nombre}${tipo === "combo" ? " · combo ×" + q : ""}`, 1400); return true;
+}
+function prEtqBar(){
+  const el = $("#prEtq"); if(!el) return; const d = prEtqDatos(), n = d.reduce((a, x) => a + x.cant, 0);
+  if(!n){ prEtq = []; el.hidden = true; $("#prEtqPrev").hidden = true; prEtqVer = false; return; }
+  el.hidden = false;
+  el.innerHTML = `<b>🏷️ ${n} etiqueta${n === 1 ? "" : "s"}</b><span class="m">${d.slice(0, 3).map(x => esc(x.nombre) + (x.tipo === "combo" ? " (combo ×" + x.promoQty + ")" : "") + (x.cant > 1 ? " ×" + x.cant : "")).join(" · ")}${d.length > 3 ? " …" : ""}</span>
+    <label>Tamaño <select class="campo" id="etqTam">${ETQ.TAMANOS.map(([v, t]) => `<option value="${v}" ${v === prEtqTam ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <button class="btn sm" id="etqVer" type="button">${prEtqVer ? "Ocultar" : "👁 Ver"}</button><button class="btn sm primary" id="etqImp" type="button">🖨 Imprimir</button><button class="btn sm ghost" id="etqVaciar" type="button">Vaciar</button>`;
+  if(prEtqVer) prEtqPrev();
+}
+async function prEtqPrev(){ const v = $("#prEtqPrev"); if(!v) return; v.hidden = false; v.innerHTML = await ETQ.html(prEtqDatos(), prEtqTam); }
 function prSet(i, campo, v){ const p = prTabla.l[i]; if(!p) return; const k = prK(p), m = prMod[k] || (prMod[k] = {}); m[campo] = v; m.err = ""; prConfGrande = false; return m; }
 
 function prHist(){
@@ -1458,6 +1503,7 @@ $("#s-precios").addEventListener("input", e => {
   if(t.classList.contains("inp-p")){ const m = prSet(+t.dataset.i, "manualP", !!t.value.trim()); if(m) m.precio = t.value; t.classList.remove("sug"); return prFila(+t.dataset.i); }
   if(t.classList.contains("inp-c")){ prSet(+t.dataset.c, "combo", t.value); const tr = $(`#prT tr[data-i="${t.dataset.c}"]`); if(tr) tr.classList.toggle("mod", prCambia(prK(prTabla.l[+t.dataset.c]))); return prBarra(); }
   if(t.classList.contains("inp-a")){ prSet(+t.dataset.a, "alt", t.value); return prBarra(); }
+  if(t.classList.contains("inp-n")){ prSet(+t.dataset.n, "nom", t.value); const tr = $(`#prT tr[data-i="${t.dataset.n}"]`); if(tr) tr.classList.toggle("mod", prCambia(prK(prTabla.l[+t.dataset.n]))); return prBarra(); }   // v2.19
 });
 $("#s-precios").addEventListener("change", e => {
   const t = e.target;
@@ -1465,6 +1511,7 @@ $("#s-precios").addEventListener("change", e => {
     prCond = c ? {prov:j, desc:c.desc || 0, rec:c.rec || 0, mult:c.mult || 2.13, red:c.red || REDONDEO} : {prov:-1, desc:0, rec:21, mult:2.13, red:REDONDEO};
     guardarLS("prProv", String(j)); prConfGrande = false; $("#prCondW").innerHTML = prCondBar(); (prTabla.l || []).forEach((p, i) => prFila(i)); return; }
   if(t.classList.contains("inp-cat")){ prSet(+t.dataset.k, "cat", t.value); return prBarra(); }
+  if(t.id === "etqTam"){ prEtqTam = t.value; guardarLS("etqTam", t.value); if(prEtqVer) prEtqPrev(); return; }   // v2.19
 });
 $("#s-precios").addEventListener("keydown", e => {
   const t = e.target;
@@ -1482,6 +1529,13 @@ $("#s-precios").addEventListener("keydown", e => {
 window.addEventListener("beforeunload", e => { if(prPendientes()){ e.preventDefault(); e.returnValue = ""; } });   // aviso: cambios / tandas sin guardar
 $("#s-precios").addEventListener("click", async e => {
   if(e.target.id === "prGuardarT") return prGuardarTodo();
+  const et = e.target.closest("[data-et]"); if(et){ const p = prTabla.l[+et.dataset.et]; if(p) prEtqSumar(p, "precio", 0); return; }   // v2.19 · 🏷️
+  const etc = e.target.closest("[data-etc]"); if(etc){ const p = prTabla.l[+etc.dataset.etc]; if(!p) return; for(const t of ETQ.combos(p.combo)) if(!prEtqSumar(p, "combo", t.q)) break; return; }
+  if(e.target.id === "etqVer"){ prEtqVer = !prEtqVer; if(!prEtqVer) $("#prEtqPrev").hidden = true; return prEtqBar(); }
+  if(e.target.id === "etqImp"){ const pend = prEtq.filter(x => prCambia(x.k)).length;
+    if(pend) LA.toast(`${pend} producto${pend > 1 ? "s tienen" : " tiene"} un cambio sin guardar: su etiqueta sale con el precio guardado`, 5000);
+    return ETQ.imprimir(prEtqDatos(), prEtqTam); }
+  if(e.target.id === "etqVaciar"){ if(e.target.dataset.ok !== "1"){ e.target.dataset.ok = "1"; e.target.textContent = "¿Vaciar?"; return; } prEtq = []; return prEtqBar(); }
   if(e.target.id === "prDescartar"){ if(e.target.dataset.ok !== "1"){ e.target.dataset.ok = "1"; e.target.textContent = "¿Descartar todo?"; return; } prMod = {}; prConfGrande = false; return prTabla(); }
   const ab = e.target.closest("[data-ab]"); if(ab){ const p = prTabla.l[+ab.dataset.ab]; if(!p) return; prAbierta = prAbierta === prK(p) ? null : prK(p); return prTabla(); }
   const us = e.target.closest("[data-usar]"); if(us){ const i = +us.dataset.usar, it = pvD.items[+us.dataset.j], n = pvUnid(it[2]), pc = pvD.provs[it[0]];
@@ -1493,7 +1547,7 @@ $("#s-precios").addEventListener("click", async e => {
     off.disabled = true;
     try{ if(!LA.demo) await LA.api("precio-editar", {cod:p.cod, nombreOrig:p.nombre, precio:p.precio || 1, activo:"NO", _sinReintento:1});
       delete prMod[prK(p)]; if(prAbierta === prK(p)) prAbierta = null; prCat.splice(prCat.indexOf(p), 1); prCambios.unshift([ymd(new Date()), new Date().toTimeString().slice(0,5), (ROLES[D.rol] || "") + " · DESACTIVÓ", p.cod, p.nombre, p.precio, p.precio, ""]);
-      prTabla(); prHist(); LA.toast(`🚫 ${p.nombre} desactivado: las cajas dejan de mostrarlo en hasta 30 min (se reactiva en la planilla, Activo = SI)`, 5000); }
+      prTabla(); prHist(); prEtqBar(); LA.toast(`🚫 ${p.nombre} desactivado: las cajas dejan de mostrarlo en hasta 30 min (se reactiva en la planilla, Activo = SI)`, 5000); }
     catch(x){ off.disabled = false; LA.toast("❌ " + ((x && x.msg) || LA.ERR[x] || "No se pudo"), 5000); } return; }
   const deLista = x => ({nom: x.nom, ean: x.ean, prov: x.prov, costoB: Math.round(x.v * 100) / 100, unid: x.n || 1, mult: x.mult, red: x.red});
   if(e.target.id === "prNuevo"){ tAgregar({nom: prBusca.trim()}); return tRender(tanda.length - 1); }
