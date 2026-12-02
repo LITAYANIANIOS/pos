@@ -11,9 +11,10 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.20
+   PANEL · DA BOX                                                 v2.21
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (productos).
+   v2.21: el tope de códigos de barras pasa a 25 por producto (Roman, 02/12: igual que el script v3.65 publicado).
    v2.20: 🏷️ Precios: hasta 50 CÓDIGOS DE BARRAS por producto (antes la planilla cortaba en 10 sin avisar · script v3.65). En ▾:
           cuadro de 3 renglones para ver y corregir, con cuántos códigos tiene, y debajo "📷 Escaneá un código + Enter" que lo suma al
           final (no se pega a otro ni se repite). Con más de 50 no deja guardar y lo marca en rojo (también en la tanda de altas). Si la
@@ -1069,7 +1070,7 @@ const PCT_OJO = 40;                  // un cambio mayor a esto (%) pide confirma
 let prCat = null, prBusca = "", prCambios = null, prHechos = {}, prConfirmar = null, prCostos = {};
 const prCats = () => [...new Set((prCat || []).map(p => String(p.cat || "").toUpperCase()).filter(Boolean))].sort();   // lista cerrada de categorías
 const prK = p => p.cod + "|" + p.nombre;
-const MAX_COD = 50;                                                         // v2.20 · códigos de barras por producto (igual que el script v3.65)
+const MAX_COD = 25;                                                         // v2.21 · códigos de barras por producto (igual que el script v3.65: .slice(0, 25))
 const nCods = t => String(t || "").split(/[\s,;|]+/).filter(Boolean).length;
 const codsTxt = t => { const n = nCods(t); return n ? `${n} código${n === 1 ? "" : "s"}${n > MAX_COD ? ` · <b class="dif-mal">máximo ${MAX_COD}</b>` : ""}` : ""; };
 async function prCargar(forzar){
@@ -1254,7 +1255,7 @@ async function prGuardarTodo(solo){
   prGuardando = false; prConfGrande = false; prTabla(); prHist(); prEtqBar();
   LA.toast(mal ? `✓ ${ok} guardado${ok === 1 ? "" : "s"} · ${mal} con error (en rojo, siguen sin guardar)` : `✓ ${ok} cambio${ok === 1 ? "" : "s"} guardado${ok === 1 ? "" : "s"} · las cajas los ven en hasta 30 min`, 5000);
   if(!mal){ const q = $("#prQ"); if(q){ q.focus(); q.select(); } }
-  if(cortados.length) setTimeout(() => LA.toast(`⚠️ La planilla guardó menos códigos de los que cargaste: ${cortados.join(" · ")}. Falta publicar el script v3.65 (hasta 50 códigos); después volvé a cargarlos`, 12000), 5200);
+  if(cortados.length) setTimeout(() => LA.toast(`⚠️ La planilla guardó menos códigos de los que cargaste: ${cortados.join(" · ")}. Falta publicar el script v3.65 (hasta 25 códigos); después volvé a cargarlos`, 12000), 5200);
 }
 /* v2.19 · 🏷️ ETIQUETAS (diseño y dibujo en comun/etiquetas.js, igual que la caja). La cola guarda QUÉ producto (y qué escalón del combo):
    el nombre y el precio se toman del Catálogo al dibujar, así la etiqueta sale siempre con el precio guardado (el que cobra la caja). */
