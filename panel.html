@@ -11,9 +11,12 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.21
+   PANEL · DA BOX                                                 v2.22
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (productos).
+   v2.22: 🏷️ etiquetas nuevas (comun/etiquetas.js v1.1, ?v=2): la de UNIDAD con el precio separado del nombre y "c/u" al lado; la de
+          PROMO con borde en zigzag, "3 x $1.200" grande y franja negra "$400 c/u · Suelta $500". Si un combo no da justo por unidad
+          (3 x $1.000 = $333,33 c/u) avisa al sumarlo y al imprimir, con el precio que daría justo.
    v2.21: el tope de códigos de barras pasa a 25 por producto (Roman, 02/12: igual que el script v3.65 publicado).
    v2.20: 🏷️ Precios: hasta 50 CÓDIGOS DE BARRAS por producto (antes la planilla cortaba en 10 sin avisar · script v3.65). En ▾:
           cuadro de 3 renglones para ver y corregir, con cuántos códigos tiene, y debajo "📷 Escaneá un código + Enter" que lo suma al
@@ -212,7 +215,7 @@ iframe.embebido{width:100%;height:calc(100vh - 120px);min-height:520px;border:0;
 </div>
 
 <script src="comun/base.js?v=8"></script>
-<script src="comun/etiquetas.js?v=1"></script>
+<script src="comun/etiquetas.js?v=2"></script>
 <script>
 (()=>{
 "use strict";
@@ -1279,6 +1282,11 @@ function prEtqBar(){
     <button class="btn sm" id="etqVer" type="button">${prEtqVer ? "Ocultar" : "👁 Ver"}</button><button class="btn sm primary" id="etqImp" type="button">🖨 Imprimir</button><button class="btn sm ghost" id="etqVaciar" type="button">Vaciar</button>`;
   if(prEtqVer) prEtqPrev();
 }
+function prEtqAvisoCombo(d, ms){   // v2.22 · combo que no da justo por unidad → sugerir un precio que sí
+  const x = d.find(ETQ.noRedondo); if(!x) return;
+  const sg = ETQ.sugerir(x.promoQty, x.promoPrecio).map(v => `${x.promoQty} x ${ETQ.pesos(v)}`).join(" o ");
+  setTimeout(() => LA.toast(`⚠️ ${x.nombre}: ${x.promoQty} x ${ETQ.pesos(x.promoPrecio)} sale ${ETQ.pesosU(x.promoPrecio / x.promoQty)} c/u (no da justo; la etiqueta lo muestra con centavos)${sg ? ". Conviene " + sg + " (▾ Combo)" : ""}`, 9000), ms || 0);
+}
 async function prEtqPrev(){ const v = $("#prEtqPrev"); if(!v) return; v.hidden = false; v.innerHTML = await ETQ.html(prEtqDatos(), prEtqTam); }
 function prSet(i, campo, v){ const p = prTabla.l[i]; if(!p) return; const k = prK(p), m = prMod[k] || (prMod[k] = {}); m[campo] = v; m.err = ""; prConfGrande = false; return m; }
 
@@ -1549,10 +1557,12 @@ window.addEventListener("beforeunload", e => { if(prPendientes()){ e.preventDefa
 $("#s-precios").addEventListener("click", async e => {
   if(e.target.id === "prGuardarT") return prGuardarTodo();
   const et = e.target.closest("[data-et]"); if(et){ const p = prTabla.l[+et.dataset.et]; if(p) prEtqSumar(p, "precio", 0); return; }   // v2.19 · 🏷️
-  const etc = e.target.closest("[data-etc]"); if(etc){ const p = prTabla.l[+etc.dataset.etc]; if(!p) return; for(const t of ETQ.combos(p.combo)) if(!prEtqSumar(p, "combo", t.q)) break; return; }
+  const etc = e.target.closest("[data-etc]"); if(etc){ const p = prTabla.l[+etc.dataset.etc]; if(!p) return; for(const t of ETQ.combos(p.combo)) if(!prEtqSumar(p, "combo", t.q)) break;
+    prEtqAvisoCombo(ETQ.combos(p.combo).map(t => ({tipo:"combo", nombre:p.nombre, promoQty:t.q, promoPrecio:t.p})), 1500); return; }   // v2.22
   if(e.target.id === "etqVer"){ prEtqVer = !prEtqVer; if(!prEtqVer) $("#prEtqPrev").hidden = true; return prEtqBar(); }
   if(e.target.id === "etqImp"){ const pend = prEtq.filter(x => prCambia(x.k)).length;
     if(pend) LA.toast(`${pend} producto${pend > 1 ? "s tienen" : " tiene"} un cambio sin guardar: su etiqueta sale con el precio guardado`, 5000);
+    prEtqAvisoCombo(prEtqDatos(), pend ? 5200 : 0);   // v2.22
     return ETQ.imprimir(prEtqDatos(), prEtqTam); }
   if(e.target.id === "etqVaciar"){ if(e.target.dataset.ok !== "1"){ e.target.dataset.ok = "1"; e.target.textContent = "¿Vaciar?"; return; } prEtq = []; return prEtqBar(); }
   if(e.target.id === "prDescartar"){ if(e.target.dataset.ok !== "1"){ e.target.dataset.ok = "1"; e.target.textContent = "¿Descartar todo?"; return; } prMod = {}; prConfGrande = false; return prTabla(); }
