@@ -614,6 +614,45 @@ button.avatar{border:0;padding:0;background:none;cursor:pointer;border-radius:50
 @media (max-width:520px){.av-arma{grid-template-columns:1fr}.av-prev{margin:0 auto;position:static}}
 .toast{position:fixed;left:20px;bottom:20px;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgb(0 0 0 / .2)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+/* v3.85 · 👥 equipo (verde azulado) y 🕰️ reloj fichador (tarjetas retro, estilo dibujito clásico: siempre claro, a propósito) */
+:root{--eq:#0f6e56;--eq-soft:#e1f5ee}
+:root[data-theme="dark"]{--eq:#5dcaa5;--eq-soft:#0d2e26}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--eq:#5dcaa5;--eq-soft:#0d2e26}}
+.eq-n{color:var(--eq)!important;font-weight:700}
+.eq-sep{list-style:none;font-size:12px;font-weight:700;color:var(--eq);background:var(--eq-soft);border-radius:var(--r-sm);padding:4px 12px;margin-top:8px}
+.who-card .wcc{display:block;color:var(--eq);font-weight:700}
+.av32,.av56{display:inline-block;flex:none}.av32{width:32px;height:32px}.av56{width:56px;height:56px}
+.rl{position:fixed;inset:0;z-index:55;background:#fdf0d5;color:#3b1d10;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:24px 16px}
+.rl-caja{width:min(980px,100%);border:4px solid #3b1d10;border-radius:22px;background:#fff7e6;box-shadow:8px 8px 0 #3b1d10;padding:18px 22px 22px}
+.rl-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-bottom:4px solid #3b1d10;padding-bottom:10px;margin-bottom:14px}
+.rl-marca{font-weight:900;font-size:26px;letter-spacing:1px;color:#c8102e;line-height:1}
+.rl-marca small{display:block;font-size:12px;letter-spacing:2px;color:#3b1d10;text-transform:uppercase;margin-top:4px}
+.rl-hora{font:900 46px/1 var(--sans);font-variant-numeric:tabular-nums;background:#3b1d10;color:#ffd84d;border-radius:12px;padding:6px 14px}
+.rl-ayuda{margin:0 0 14px;font-weight:600}
+.rl-aviso{background:#ffd84d;border:3px solid #3b1d10;border-radius:10px;padding:8px 12px;font-weight:800;margin:0 0 14px}
+.rl-rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px 12px;padding-top:6px}
+.rl-card{position:relative;border:3px solid #3b1d10;border-radius:10px;background:#fffdf6;color:#3b1d10;padding:12px 8px 8px;min-height:150px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;box-shadow:4px 4px 0 #3b1d10;font:inherit;transition:transform .08s}
+.rl-card:hover{transform:translate(-1px,-1px)}.rl-card:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #3b1d10}
+.rl-card:focus-visible{outline:4px solid #ffd84d;outline-offset:2px}
+.rl-card .n{position:absolute;top:-13px;left:-11px;background:#ffd84d;border:3px solid #3b1d10;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:900;color:#3b1d10}
+.rl-card b{font-size:15px}.rl-card small{font-size:12px;font-weight:700}
+.rl-card.in{background:#c8102e;color:#fff}.rl-card.in small{color:#ffd84d}
+.rl-card.otra small{color:#8a5a00}
+.rl-card.pide{outline:4px dashed #c8102e;outline-offset:3px}
+.rl-sello{position:absolute;left:4px;right:4px;top:38%;transform:rotate(-12deg);border:4px solid #c8102e;border-radius:8px;padding:2px 4px;font-weight:900;font-size:15px;text-align:center;background:#fffdf6;color:#c8102e;animation:sello .35s ease-out}
+.rl-card.in .rl-sello{border-color:#3b1d10;color:#3b1d10;background:#ffd84d}
+@keyframes sello{from{transform:rotate(-12deg) scale(2.2);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+.rl-pie{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:18px}
+.rl-num{display:flex;gap:8px;align-items:center;font-weight:800}
+.rl-num input{width:84px;font:900 26px var(--sans);text-align:center;border:3px solid #3b1d10;border-radius:10px;background:#fff;color:#3b1d10;padding:4px}
+.rl-num kbd,.rl-btn kbd{background:#fff;color:#3b1d10;border-color:#3b1d10}
+.rl-msg{font-weight:800;color:#c8102e;min-height:1.4em;flex:1}
+.rl-btn{border:3px solid #3b1d10;border-radius:999px;background:#ffd84d;color:#3b1d10;font-weight:900;padding:10px 20px;cursor:pointer;box-shadow:3px 3px 0 #3b1d10;font-size:15px}
+.sale-lista{display:grid;gap:8px;margin:12px 0}
+.sale-fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px}
+.sale-fila>span:first-child{display:flex;align-items:center;gap:8px}.sale-fila small{color:var(--muted)}
+.seg{display:flex;gap:6px}.seg button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:var(--r-sm);padding:8px 10px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -627,14 +666,15 @@ button.avatar{border:0;padding:0;background:none;cursor:pointer;border-radius:50
     <button role="tab" data-tab="ventas" aria-selected="false"><i class="emo">🧾</i>Ventas de hoy</button>
     <button role="tab" data-tab="ctacte" aria-selected="false"><i class="emo">📒</i>Cuenta corriente</button>
     <button role="tab" data-tab="falt" aria-selected="false" title="Abre la libreta de faltantes en otra pestaña"><i class="emo">📝</i>Faltantes ↗<span class="pill warn" id="flN" hidden></span></button>
+    <button role="tab" data-tab="catalogo" aria-selected="false"><i class="emo">🏷️</i>Etiquetas</button>
+    <button id="bReloj" type="button" title="Fichar entrada o salida"><i class="emo">🕰️</i>Reloj<span class="pill ok" id="relN" hidden title="Adentro ahora"></span></button>
     <button class="grupo" id="gHerr" aria-expanded="true"><i class="emo">🧰</i>Herramientas<span class="fl">▾</span></button>
     <div class="sub" id="gHerrItems">
       <button role="tab" data-tab="presu" aria-selected="false"><i class="emo">📝</i>Presupuestos</button>
       <button role="tab" data-tab="copias" aria-selected="false"><i class="emo">🖨️</i>Copias</button>
-      <button role="tab" data-tab="catalogo" aria-selected="false"><i class="emo">🏷️</i>Etiquetas</button>
       <button role="tab" data-tab="kiosco" aria-selected="false"><i class="emo">💲</i>Calc de precios</button>
+      <button role="tab" data-tab="ajustes" aria-selected="false"><i class="emo">⚙️</i>Ajustes</button>
     </div>
-    <button role="tab" data-tab="ajustes" aria-selected="false"><i class="emo">⚙️</i>Ajustes</button>
   </nav>
   <div class="avisos" id="avisos" hidden>
     <button class="av-h" id="avToggle"><span>📌 Recordatorios</span><span class="pill warn" id="avN"></span><span class="av-fl" id="avFl">▾</span></button>
@@ -649,7 +689,7 @@ button.avatar{border:0;padding:0;background:none;cursor:pointer;border-radius:50
     <button class="pausa-lat" id="bError" title="Contar algo que falló en la caja">🐞 Avisar un error</button>
     <button class="pausa-lat" id="bPausa" title="Una pausa corta mientras esperás">🌀 Pausa</button>
     <button class="nota-lat" id="bNota" title="Mi nota: solo la ves vos, en esta PC" hidden><span>🗒️ Mi nota</span><small id="notaPrev">Tocá para anotar</small></button>
-    <div class="who-card"><button class="avatar" id="wAv" title="Cambiar mi carita"></button><div><b id="wCaj"></b><span id="wSuc"></span></div></div>
+    <div class="who-card"><button class="avatar" id="wAv" title="Cambiar mi carita"></button><div><b id="wCaj"></b><span id="wSuc"></span><span class="wcc" id="wCC" hidden></span></div></div>
     <button class="salir" id="bSalir"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>Cambiar cajero</button>
   </div>
 </aside>
@@ -1021,8 +1061,9 @@ button.avatar{border:0;padding:0;background:none;cursor:pointer;border-radius:50
       <label class="t">¿Qué computadora es esta?</label>
       <div class="opciones" id="aPc"></div>
     </div>
-    <label class="t">¿Quién sos?</label>
+    <label class="t" id="aQuienT">¿Quién sos?</label>
     <div class="opciones gente" id="aEmp"></div>
+    <button class="btn sm" id="aReloj" type="button" hidden>🕰️ Fichar entrada o salida</button>
     <button class="link" id="aCarita" hidden>🎨 Cambiar mi carita</button>
     <div id="aLibre" hidden>
       <input class="campo" id="aNom" autocomplete="off" placeholder="Tu nombre">
@@ -1294,6 +1335,42 @@ button.avatar{border:0;padding:0;background:none;cursor:pointer;border-radius:50
   </div>
 </div>
 
+<!-- v3.85 · 🕰️ reloj fichador -->
+<div class="rl" id="reloj" hidden role="dialog" aria-modal="true" aria-labelledby="rlTit">
+  <div class="rl-caja">
+    <div class="rl-top"><div class="rl-marca" id="rlTit">DA BOX<small>reloj fichador · <span id="rlSuc"></span></small></div><div class="rl-hora" id="rlHora">--:--</div></div>
+    <p class="rl-aviso" id="rlAviso" hidden>Para abrir la caja tiene que haber alguien adentro: fichá tu entrada.</p>
+    <p class="rl-ayuda">Tocá tu tarjeta (o escribí su número y Enter) al <b>entrar</b> y al <b>salir</b>. Las rojas están adentro.</p>
+    <div class="rl-rack" id="rlRack"></div>
+    <div class="rl-pie"><label class="rl-num">N.º <input id="rlNum" inputmode="numeric" autocomplete="off" maxlength="2"> <kbd>Enter</kbd></label><span class="rl-msg" id="rlMsg" aria-live="polite"></span><button class="rl-btn" id="rlListo" type="button">Listo <kbd>Esc</kbd></button></div>
+  </div>
+</div>
+<div class="overlay" id="saleOv" hidden style="z-index:57"><div class="modal">
+  <h2>🕰️ ¿Quién se va?</h2>
+  <p class="note">Cerrar la caja no es fichar la salida. Elegí para cada uno.</p>
+  <div class="sale-lista" id="saleLista"></div>
+  <div class="err" id="saleErr" hidden></div>
+  <div class="bar2"><button class="btn primary" id="saleOk" type="button">Listo <kbd>Enter</kbd></button></div>
+</div></div>
+<div class="overlay" id="ayerOv" hidden style="z-index:57"><div class="modal">
+  <h2 id="ayTit"></h2>
+  <p class="note" id="ayTxt"></p>
+  <input class="campo" id="ayHora" type="time">
+  <div class="err" id="ayErr" hidden></div>
+  <div class="bar2"><button class="btn primary" id="ayOk" type="button">Guardar <kbd>Enter</kbd></button><button class="btn" id="ayDespues" type="button">Más tarde</button></div>
+</div></div>
+<div class="overlay" id="seguis" hidden style="z-index:58"><div class="modal">
+  <h2 id="sgTit">¿Seguís ahí?</h2>
+  <p class="note" id="sgTxt"></p>
+  <div class="bar2"><button class="btn primary" id="sgSigo" type="button">Sigo <kbd>Enter</kbd></button><button class="btn" id="sgMeVoy" type="button">🚪 Me voy</button></div>
+</div></div>
+<div class="overlay" id="eqTope" hidden style="z-index:56"><div class="modal">
+  <h2>👥 Pasa el tope de la cuenta</h2>
+  <p class="note" id="etTxt"></p>
+  <input class="campo secreto" id="etPin" type="text" inputmode="numeric" placeholder="PIN del encargado" autocomplete="off">
+  <div class="err" id="etErr" hidden></div>
+  <div class="bar2"><button class="btn primary" id="etOk" type="button">Autorizar <kbd>Enter</kbd></button><button class="btn" id="etNo" type="button">Cancelar</button></div>
+</div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="lapiz" id="lapiz" hidden aria-live="polite"><span id="lapizTxt">Afilando lápices…</span><div class="pista"><div class="linea"></div>
   <svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 12 L8 9 L30 1 L33 4 L11 12 Z" fill="#f6c445" stroke="#1f2a24" stroke-width="1.2"/><path d="M2 12 L8 9 L11 12 Z" fill="#e8c9a0" stroke="#1f2a24" stroke-width="1"/><path d="M2 12 L4 11 L5 12 Z" fill="#1f2a24"/><path d="M30 1 L33 4" stroke="#e46b6b" stroke-width="3"/></svg></div></div>
@@ -1308,7 +1385,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 /* =====================================================================
    1. CONFIGURACIÓN — lo único que se toca seguido
    ===================================================================== */
-const VERSION = "2026-12-03 v3.84";   // v3.84: 🏷️ etiquetas con el diseño nuevo, desde comun/etiquetas.js v1.1 (el mismo archivo que el panel; se borró la copia de la caja): unidad con "c/u" al lado del precio · promo con borde zigzag, "3 x $1.200" y franja "$400 c/u · Suelta $500" · v3.83: 📥 Llegó un pedido (primer paso de una lista: nombre y teléfono, queda en "Por presupuestar" por orden de llegada; cuenta en el panel desde ahí) · v3.82: 🧾 nota de pedido con código corto grande al pie de cada hoja (últimas 4 del N°: se abrocha hacia adentro y el pie doblado queda a la vista; F3 lo encuentra) · 🖼️ imagen con datos muestra las aclaraciones (Nota) para quien controla · "Actualizar precios" con doble confirmación y lista de lo que cambia (ej. ALE paquete → unidad) · v3.81: 📲 D en dos pasos: primero el texto (Abrir en WhatsApp lo escribe en el chat), después 🖼️ Copiar imagen (antes la imagen ocupaba el portapapeles y no se podía copiar el texto) · v3.80: 📚 listas H4 (con script v3.62) · 📲 WhatsApp desde el presupuesto: las respuestas rápidas con nombre y montos, abre WhatsApp Web en la misma pestaña y anota quién avisó · 📋 Para avisar hoy · 🚚 Envío programado (dirección) · 📝 Presupuestos se ven distintos de la venta: azul y hoja cuadriculada · v3.79: 🧾 ticket, presupuesto, nota de pedido y total a preparar ya no fuerzan A4 (usan el papel de la impresora: en hoja Carta se cortaba el pie) y los renglones no se parten entre hojas · v3.78: 📚 listas H3b (con script v3.61) · 📦 Armado: marcar lo que falta (⏳ después · 🔁 reemplazo · ➖ se saca) → al retirar se cobra lo entregado, lo que falta va a 📝 Faltantes y lo "después" queda como presupuesto pendiente · 📦 Total a preparar (todas las listas señadas) · 🖼️ imagen más simple: se copia sola al abrir, ✕ chiquita, sin descargar ni compartir · v3.77: presupuestos más prolijos: botones en 2 filas de 3, ícono y texto en una línea · 🖼️ Imagen única con "👤 Con sus datos / 👪 Para compartir" adentro (sin PDF) · 💬 WhatsApp oculto · ❌ No aceptó más liviano · tabla de productos con 5 columnas (ya no se corta el subtotal) · v3.76: 🟠 envío confirmado: el modo "sin confirmar" ya no queda pegado (dura 15 min y vuelve a probar), no salta por un bache (3 fallas en 2+ min) y lo mandado sin confirmar se vuelve a mandar confirmado (la planilla no duplica) · v3.75: 💵 redondeo a $ 50 hacia abajo (a favor del cliente) solo en efectivo con descuento, automático, se suma al descuento · v3.74: 📚 listas H3a · 📥 Traer presupuesto desde Venta (F3: busca por nombre, teléfono o N°, trae todas las listas del cliente − seña) · 📝 Venta → presupuesto (nuevo o sumar a uno pendiente) · 👪 Para compartir (sin nombre ni teléfono, precio de una lista, "¿Querés la tuya?") · logo y contacto arriba y al pie · al volver a Presupuestos arranca uno nuevo con "↩ Seguir" · limpieza: fuera la libreta vieja de faltantes (📝 de Etiquetas vuelve a la ventanita) · v3.73: arreglo · el presupuesto queda "vendido" recién al COBRAR (antes, al pasarlo a la venta: si no se cobraba, desaparecía) · v3.72: dos medios con descuento PROPORCIONAL (cada parte con el % de su medio) · v3.71: la seña se ve aparte en ticket, comprobante A4, WhatsApp y carrito ("Seña ya pagada el … · medio", "Total a pagar hoy") · v3.70: presupuesto → un solo "Pasar a la venta"; el % de la lista se aplica según el medio que se elige al cobrar (lo agregado usa las reglas de la caja) · v3.69: dos medios más claro (botón "Dividir en dos medios", el recuadro reemplaza la grilla: Confirmar siempre a la vista, aviso del descuento menor) · v3.68: presupuestos − / + con el mouse · "No aceptó" se puede deshacer · nota de pedido con ✔ está / ✖ falta, Armó/Controló con nombre y fecha de impresión (REIMPRESIÓN) · v3.67: 💳 pago en dos medios (＋ o "Dos medios" al cobrar; descuento = el menor de los dos; sin cta. cte.) · v3.66: 💰 seña (se cobra como venta, congela precios) · retira en · estados (Señado, Entregado, No aceptó) · 🧾 nota de pedido con 🎨 · 🔗 pasar todas las listas del cliente con − seña · v3.65: 🏫 escuelas oficiales (hoja Escuelas: se elige por número o nombre y queda escrita igual siempre) · 👤 clientes de listas (por teléfono o nombre completa los datos) · v3.64: botón 💾 Guardar al lado de ＋ Nuevo (manda ya a la planilla) · v3.63: también pide teléfono (7+ números) · v3.62: no se puede pasar a otro presupuesto (＋ Nuevo, ＋ Otra lista, abrir otro) si el actual tiene productos y le falta el nombre · v3.61: sala ↔ sección (Sala de 3 = 1ª, 4 = 2ª, 5 = 3ª): ayuda bajo el campo y la plantilla se encuentra escribiendo cualquiera de las dos · v3.60: 📝 presupuestos en la planilla (se buscan desde cualquier sucursal) · teléfono, escuela, sala, ×listas iguales, ＋ otra lista · 📚 plantillas por escuela + sala · v3.59: 🔫 el lector se reconoce aunque no mande Enter o sea más lento · 8 a 14 números en la búsqueda + Enter = código (solo exacto) · v3.58: 🔫 lector de códigos: un escaneo en un campo de números (precio, cantidad, paga con, montos) no se toma y el código va a la búsqueda · un código escaneado agrega solo el producto EXACTO; si no está cargado se avisa SOLO a Roman (sin que el cajero escriba nada) · números de 10+ cifras se rechazan · v3.57: Falcon: 🖨 Ticket también de las ventas de la otra PC (con descuento y combos si el script es v3.54) · v3.56: la anulación manda quién y cuándo anuló (control del panel, necesita script con S2; sin cambios en pantalla) · v3.55: 🔒 consultas a la planilla por POST: la clave y el PIN ya no van en la dirección (necesita script v3.51) · v3.54: 📝 Faltantes abre la libreta de la sucursal en otra pestaña (faltantes.html?suc=, necesita script v3.49) · v3.53: QR de reseñas de Google en el ticket de las 4 sucursales · v3.52: 💳 cobrando más claro (velo sobre la búsqueda, color del medio, aviso si escribe o escanea) · ticket A4 con "Ahorraste" y datos de sucursales · cierre anterior: primero se ve, después se imprime · billetes: solo cantidades enteras · v3.51: 📝 faltantes como hoja de libreta + remito "En camino" al costado · v3.50: 📝 faltantes sin cantidad obligatoria, buscador del catálogo, "🚚 En camino" aparte · Catálogo → 🏷️ Etiquetas ·   // v3.49: 📋 de lista: los que vienen en pack muestran ENTERO y SUELTO (el cajero elige) · v3.48: 📋 productos que no están en el catálogo, con precio de las listas de proveedores
+const VERSION = "2026-12-03 v3.86";   // v3.86: 🕰️ después de fichar, la tarjeta no acepta otro cambio por 2 min (toques por error) · 👥 si alguien del equipo también está en Clientes, va como equipo · v3.85: 🕰️ reloj fichador (tarjetas; para abrir el turno tiene que haber alguien adentro; al cerrar la caja, Sale ahora / Se queda; "¿Seguís ahí?" cada 10 min; salida de ayer sin fichar) · 👥 cuenta del equipo (30 % en todo menos SUBE, resmas al costo × 1,3, cualquier medio, a cuenta con tope y PIN; al final del listado y sin saldo a la vista; "Mi cuenta" en la tarjeta del cajero) · 🏷️ Etiquetas fija y ⚙️ Ajustes adentro de Herramientas · necesita script v3.66 + fichaje.gs v1.1 · v3.84: 🏷️ etiquetas con el diseño nuevo, desde comun/etiquetas.js v1.1 (el mismo archivo que el panel; se borró la copia de la caja): unidad con "c/u" al lado del precio · promo con borde zigzag, "3 x $1.200" y franja "$400 c/u · Suelta $500" · v3.83: 📥 Llegó un pedido (primer paso de una lista: nombre y teléfono, queda en "Por presupuestar" por orden de llegada; cuenta en el panel desde ahí) · v3.82: 🧾 nota de pedido con código corto grande al pie de cada hoja (últimas 4 del N°: se abrocha hacia adentro y el pie doblado queda a la vista; F3 lo encuentra) · 🖼️ imagen con datos muestra las aclaraciones (Nota) para quien controla · "Actualizar precios" con doble confirmación y lista de lo que cambia (ej. ALE paquete → unidad) · v3.81: 📲 D en dos pasos: primero el texto (Abrir en WhatsApp lo escribe en el chat), después 🖼️ Copiar imagen (antes la imagen ocupaba el portapapeles y no se podía copiar el texto) · v3.80: 📚 listas H4 (con script v3.62) · 📲 WhatsApp desde el presupuesto: las respuestas rápidas con nombre y montos, abre WhatsApp Web en la misma pestaña y anota quién avisó · 📋 Para avisar hoy · 🚚 Envío programado (dirección) · 📝 Presupuestos se ven distintos de la venta: azul y hoja cuadriculada · v3.79: 🧾 ticket, presupuesto, nota de pedido y total a preparar ya no fuerzan A4 (usan el papel de la impresora: en hoja Carta se cortaba el pie) y los renglones no se parten entre hojas · v3.78: 📚 listas H3b (con script v3.61) · 📦 Armado: marcar lo que falta (⏳ después · 🔁 reemplazo · ➖ se saca) → al retirar se cobra lo entregado, lo que falta va a 📝 Faltantes y lo "después" queda como presupuesto pendiente · 📦 Total a preparar (todas las listas señadas) · 🖼️ imagen más simple: se copia sola al abrir, ✕ chiquita, sin descargar ni compartir · v3.77: presupuestos más prolijos: botones en 2 filas de 3, ícono y texto en una línea · 🖼️ Imagen única con "👤 Con sus datos / 👪 Para compartir" adentro (sin PDF) · 💬 WhatsApp oculto · ❌ No aceptó más liviano · tabla de productos con 5 columnas (ya no se corta el subtotal) · v3.76: 🟠 envío confirmado: el modo "sin confirmar" ya no queda pegado (dura 15 min y vuelve a probar), no salta por un bache (3 fallas en 2+ min) y lo mandado sin confirmar se vuelve a mandar confirmado (la planilla no duplica) · v3.75: 💵 redondeo a $ 50 hacia abajo (a favor del cliente) solo en efectivo con descuento, automático, se suma al descuento · v3.74: 📚 listas H3a · 📥 Traer presupuesto desde Venta (F3: busca por nombre, teléfono o N°, trae todas las listas del cliente − seña) · 📝 Venta → presupuesto (nuevo o sumar a uno pendiente) · 👪 Para compartir (sin nombre ni teléfono, precio de una lista, "¿Querés la tuya?") · logo y contacto arriba y al pie · al volver a Presupuestos arranca uno nuevo con "↩ Seguir" · limpieza: fuera la libreta vieja de faltantes (📝 de Etiquetas vuelve a la ventanita) · v3.73: arreglo · el presupuesto queda "vendido" recién al COBRAR (antes, al pasarlo a la venta: si no se cobraba, desaparecía) · v3.72: dos medios con descuento PROPORCIONAL (cada parte con el % de su medio) · v3.71: la seña se ve aparte en ticket, comprobante A4, WhatsApp y carrito ("Seña ya pagada el … · medio", "Total a pagar hoy") · v3.70: presupuesto → un solo "Pasar a la venta"; el % de la lista se aplica según el medio que se elige al cobrar (lo agregado usa las reglas de la caja) · v3.69: dos medios más claro (botón "Dividir en dos medios", el recuadro reemplaza la grilla: Confirmar siempre a la vista, aviso del descuento menor) · v3.68: presupuestos − / + con el mouse · "No aceptó" se puede deshacer · nota de pedido con ✔ está / ✖ falta, Armó/Controló con nombre y fecha de impresión (REIMPRESIÓN) · v3.67: 💳 pago en dos medios (＋ o "Dos medios" al cobrar; descuento = el menor de los dos; sin cta. cte.) · v3.66: 💰 seña (se cobra como venta, congela precios) · retira en · estados (Señado, Entregado, No aceptó) · 🧾 nota de pedido con 🎨 · 🔗 pasar todas las listas del cliente con − seña · v3.65: 🏫 escuelas oficiales (hoja Escuelas: se elige por número o nombre y queda escrita igual siempre) · 👤 clientes de listas (por teléfono o nombre completa los datos) · v3.64: botón 💾 Guardar al lado de ＋ Nuevo (manda ya a la planilla) · v3.63: también pide teléfono (7+ números) · v3.62: no se puede pasar a otro presupuesto (＋ Nuevo, ＋ Otra lista, abrir otro) si el actual tiene productos y le falta el nombre · v3.61: sala ↔ sección (Sala de 3 = 1ª, 4 = 2ª, 5 = 3ª): ayuda bajo el campo y la plantilla se encuentra escribiendo cualquiera de las dos · v3.60: 📝 presupuestos en la planilla (se buscan desde cualquier sucursal) · teléfono, escuela, sala, ×listas iguales, ＋ otra lista · 📚 plantillas por escuela + sala · v3.59: 🔫 el lector se reconoce aunque no mande Enter o sea más lento · 8 a 14 números en la búsqueda + Enter = código (solo exacto) · v3.58: 🔫 lector de códigos: un escaneo en un campo de números (precio, cantidad, paga con, montos) no se toma y el código va a la búsqueda · un código escaneado agrega solo el producto EXACTO; si no está cargado se avisa SOLO a Roman (sin que el cajero escriba nada) · números de 10+ cifras se rechazan · v3.57: Falcon: 🖨 Ticket también de las ventas de la otra PC (con descuento y combos si el script es v3.54) · v3.56: la anulación manda quién y cuándo anuló (control del panel, necesita script con S2; sin cambios en pantalla) · v3.55: 🔒 consultas a la planilla por POST: la clave y el PIN ya no van en la dirección (necesita script v3.51) · v3.54: 📝 Faltantes abre la libreta de la sucursal en otra pestaña (faltantes.html?suc=, necesita script v3.49) · v3.53: QR de reseñas de Google en el ticket de las 4 sucursales · v3.52: 💳 cobrando más claro (velo sobre la búsqueda, color del medio, aviso si escribe o escanea) · ticket A4 con "Ahorraste" y datos de sucursales · cierre anterior: primero se ve, después se imprime · billetes: solo cantidades enteras · v3.51: 📝 faltantes como hoja de libreta + remito "En camino" al costado · v3.50: 📝 faltantes sin cantidad obligatoria, buscador del catálogo, "🚚 En camino" aparte · Catálogo → 🏷️ Etiquetas ·   // v3.49: 📋 de lista: los que vienen en pack muestran ENTERO y SUELTO (el cajero elige) · v3.48: 📋 productos que no están en el catálogo, con precio de las listas de proveedores
 const NEGOCIO = "Lita & Añaños";
 /* PRUEBA: caja-rapida.html?prueba → sucursal PRUEBA para que el encargado pruebe versiones nuevas sin pisar a nadie.
    Usa el catálogo y la conexión reales, guarda aparte en esta PC y lo que manda a la planilla queda marcado PRUEBA
@@ -1355,7 +1432,8 @@ const DEMO_CAT = {items: [...SAMPLE, {cod:"7790041", nombre:"Birome BIC azul (co
   empleados: ["Ana","Bruno","Caro"].map(nombre => ({nombre, avatar:null})), avisos: [], config: {kiosco: ["MORENO"]},
   descuentos: {efectivo:[[15000,10]], monto:[[50000,5],[100000,8]], unidades:[[50,5]]},
   clientes: [{nombre:"Escuela N°5", tipo:"Empresa", pct:12, ctacte:true}, {nombre:"Marta (docente)", tipo:"Especial", pct:8}, {nombre:"Club Somisa", tipo:"Empresa", pct:0, ctacte:true}],
-  saldos: {"Escuela N°5": 48500, "Club Somisa": 0},
+  saldos: {"Escuela N°5": 48500, "Club Somisa": 0, "Ana": 12400},
+  equipo: {pct:30, tope:50000, resmasX:1.3, personas:["Ana","Bruno"], resmas:{"7793001":6500}, resmasSinCosto:0, choques:[]},   // v3.85
   links: [{nombre:"Google Keep", url:"https://keep.google.com", sucursal:"", empleado:""}], tarifas: {}, fuente: "demo"};
 
 /* =====================================================================
@@ -1577,7 +1655,7 @@ function indexCatalog(){
   try{ renderFavs(); }catch(e){}   // al arrancar todavía no existe: se dibuja en el arranque
 }
 const catDe = r => ({items:r.items, empleados:r.empleados||[], avisos:r.avisos||[], config:r.config||{}, links:r.links||[], tarifas:r.tarifas||{}, descuentos:r.descuentos||null,
-  clientes:r.clientes||[], errores:r.errores||[], saldos:r.saldos||{}, botones:r.botones||null, version:r.version||"", fuente:"planilla", fecha:Date.now()});   // un solo lugar
+  clientes:r.clientes||[], errores:r.errores||[], saldos:r.saldos||{}, botones:r.botones||null, equipo:r.equipo||null, version:r.version||"", fuente:"planilla", fecha:Date.now()});   // un solo lugar
 async function cargarCatalogo(){ /* también trae empleados y avisos */
   if(DEMO || !cfg.url) return;
   try{
@@ -1615,7 +1693,7 @@ function abrirApertura(){
   const hoyC = cierresHoy();                                // reimprimir para envolver el retiro
   $("#aCierres").hidden = !hoyC.length;
   $("#aCierres").innerHTML = hoyC.length ? `<span>🖨️ Cierres de hoy:</span>` + hoyC.map(c => `<button class="btn sm" data-cid="${esc(c.id)}" type="button" title="Imprimir para envolver el retiro">${hm(new Date(parseInt(String(c.id).split("-").pop(), 36) || c.hasta))} · ${esc(c.cajero)} · retiro ${money(c.retiro)}</button>`).join("") : "";
-  renderApertura(); $("#apertura").hidden = false; $("#app").inert = true;
+  renderApertura(); $("#apertura").hidden = false; $("#app").inert = true; setTimeout(portonApertura, 150);   // v3.85: 🕰️ portón
   setTimeout(() => ($("#aLibre").hidden ? $("#aSuc button[aria-pressed=true]") || $("#aSuc button") : $("#aNom")).focus(), 50);
 }
 function renderApertura(){
@@ -1625,9 +1703,12 @@ function renderApertura(){
   $("#aPcBox").hidden = n < 2;
   if(n < 2) aPc = "";
   $("#aPc").innerHTML = Array.from({length:n}, (_,i) => `<button data-p="${i+1}" aria-pressed="${String(i+1)===aPc}">PC ${i+1}</button>`).join("");
-  const emp = empleados().map(x => x.nombre);
-  $("#aLibre").hidden = emp.length > 0;
-  $("#aEmp").innerHTML = emp.map(x => `<button data-n="${esc(x)}" aria-pressed="${x===aEmp}">${avatarDe(x)}${esc(x)}</button>`).join("");
+  const rl = relojActivo() && !!aSuc, emp = rl ? adentro(aSuc).map(x => x.persona) : empleados().map(x => x.nombre);   // v3.85: con el reloj, atienden los que ficharon
+  if(rl && aEmp && !emp.includes(aEmp)) aEmp = "";
+  $("#aReloj").hidden = !rl; $("#aQuienT").textContent = rl ? "¿Quién atiende? (los que ficharon la entrada)" : "¿Quién sos?";
+  $("#aLibre").hidden = rl || emp.length > 0;
+  $("#aEmp").innerHTML = emp.map(x => `<button data-n="${esc(x)}" aria-pressed="${x===aEmp}">${avatarDe(x)}${esc(x)}</button>`).join("")
+    || (rl ? `<p class="note">Nadie fichó la entrada todavía: tocá <b>🕰️ Fichar entrada o salida</b>.</p>` : "");
   $("#aCarita").hidden = !aEmp;
   $("#aDemo").hidden = DEMO || PRUEBA; $("#aDemoSalir").hidden = !DEMO && !PRUEBA;
 }
@@ -1665,7 +1746,7 @@ $("#avOk").onclick = () => {
 };
 function abrirTurno(){
   const lista = !$("#aLibre").hidden ? "" : aEmp, nom = lista || $("#aNom").value.trim().replace(/\s+/g," ");
-  const falta = !aSuc ? "Elegí la sucursal." : (PCS_POR_SUC[aSuc] > 1 && !aPc) ? "Elegí qué computadora es esta." : !nom ? "Elegí tu nombre." : "";
+  const falta = !aSuc ? "Elegí la sucursal." : (PCS_POR_SUC[aSuc] > 1 && !aPc) ? "Elegí qué computadora es esta." : !nom ? (relojActivo() ? "Elegí quién atiende. Si no estás en la lista, fichá la entrada (🕰️)." : "Elegí tu nombre.") : "";
   if(falta){ $("#aErr").textContent = falta; $("#aErr").hidden = false; return; }
   const nombre = nom[0].toUpperCase() + nom.slice(1);
   cfg.suc = aSuc; cfg.pc = aPc;
@@ -1781,10 +1862,11 @@ function renderGrupo(){
 }
 $("#gHerr").onclick = () => {
   const abrir = !leer("herrAbierto", true); guardar("herrAbierto", abrir); renderGrupo();
-  if(!abrir && ["presu","copias","catalogo","kiosco"].some(x => !$("#tab-"+x).hidden)) showTab("venta");
+  if(!abrir && ["presu","copias","kiosco","ajustes"].some(x => !$("#tab-"+x).hidden)) showTab("venta");   // v3.85: Etiquetas salió del grupo y entró Ajustes
 };
 renderGrupo();
 function showTab(t){
+  if(["presu","copias","kiosco","ajustes"].includes(t) && !leer("herrAbierto", true)){ guardar("herrAbierto", true); renderGrupo(); }   // v3.85: si el grupo está plegado, se abre
   if(t !== "cierre" && cerrandoPend){ cerrandoPend = false; base = null; }
   if(t !== "cierre" && !$("#cResultado").hidden){ $("#cResultado").hidden = true; bloquearConteo(false); }   // al volver hay que comparar de nuevo (los números pueden haber cambiado)
   $("#cPend").hidden = !(t === "cierre" && cerrandoPend);
@@ -1974,6 +2056,7 @@ let qAuto = 0;
 let qScan = false, sinCargar = "";
 const campoNum = el => !!(el && el.matches && el.matches("input.mon, input.qty, input.price, input[inputmode=numeric], input[inputmode=decimal]"));
 document.addEventListener("keydown", e => {
+  if(relojOv()) return;   // v3.85
   const ahora = performance.now();
   if(e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey){
     if(e.repeat || ahora - SCAN.last > SCAN_GAP){ SCAN.chars = ""; SCAN.t0 = ahora; SCAN.el = e.target; SCAN.antes = e.target && "value" in e.target ? e.target.value : null; }
@@ -2269,7 +2352,7 @@ $("#parte1").addEventListener("input", () => { $("#cobroErr").hidden = true; ren
 const ES_SERVICIO = l => /^(SUBE|FOTOCOPIAS|ANILLADO)$/i.test(l.cat || "") || /^IMP-/.test(l.cod || "") || /fotocop|impresi/i.test(l.cat || "");   // precio que pone el cajero o el cotizador
 const ES_SENA = l => /^se[ñn]a$/i.test(l.cat || "");                                     // v3.66: la seña no lleva descuento ni cuenta como producto
 const SIN_DESC = l => ES_SENA(l) || ES_SERVICIO(l) || /kiosco/i.test(l.cat || "") || CATS_SIN_DESC.has(String(l.cat || "").toUpperCase());   // no llevan descuento: SUBE, copias/anillados, kiosco y botones con Descuento = NO
-const DESC_L = {dos:"⇄ Dos medios", lista:"📚 Lista escolar", manual:"🏷️ Descuento", efectivo:"💵 Efectivo", transferencia:"🏦 Transferencia", monto:"🧾 Por monto", unidades:"📦 Por cantidad", cliente:"👤", libre:"✋"};
+const DESC_L = {empleado:"👥 Equipo", dos:"⇄ Dos medios", lista:"📚 Lista escolar", manual:"🏷️ Descuento", efectivo:"💵 Efectivo", transferencia:"🏦 Transferencia", monto:"🧾 Por monto", unidades:"📦 Por cantidad", cliente:"👤", libre:"✋"};
 let descOn = true, descBloq = false, descCli = null;   // descBloq: venta de un presupuesto con descuento · descCli: cliente o libre elegido
 function reglas(){
   const d = cat && cat.descuentos;
@@ -2299,7 +2382,8 @@ function candidatos(m){
   if(m === "transf") add("transferencia", escala(R.transferencia, base));
   add("monto", escala(R.monto, base));
   add("unidades", escala(R.unidades, uds));
-  if(descCli) add(descCli.tipo, descCli.pct, descCli.motivo);
+  if(descCli && descCli.tipo === "empleado"){ const me = descEquipo(); if(me > 0) out.push({tipo:"empleado", pct:descCli.pct, motivo:descCli.motivo, monto:me, tope:false}); }   // v3.85
+  else if(descCli) add(descCli.tipo, descCli.pct, descCli.motivo);
   out.sort((a,b) => b.monto - a.monto);
   const pm = descPresu(m);                                                                  // v3.70: % del presupuesto según el medio (se suma a lo de la caja)
   if(!pm.monto) return out;
@@ -2342,7 +2426,7 @@ const mejorDescCobro = () => { const a = mejorDesc(medio); if(!medio2) return co
     motivo: `${medioL(medio)} ${pctTxt(c.r1)}% s/ ${money(c.L1)} + ${medioL(medio2)} ${pctTxt(c.r2)}% s/ ${money(c.L2)}`}; };
 const descAplicado = () => descOn ? (mejorDescCobro() || {monto:0}).monto : 0;
 const aCobrar = () => total() - descAplicado();
-const descNombre = d => d.tipo === "cliente" || d.tipo === "libre" ? `${DESC_L[d.tipo]} ${d.motivo}` : DESC_L[d.tipo] || "Descuento";
+const descNombre = d => d.tipo === "cliente" || d.tipo === "libre" || d.tipo === "empleado" ? `${DESC_L[d.tipo]} ${d.motivo}` : DESC_L[d.tipo] || "Descuento";
 const RAPIDO_SIN_PIN = 20;                                           // 10 y 20 %: cualquier cajero · 30 %: con PIN del encargado
 $("#descRap").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
   if(+b.dataset.p > RAPIDO_SIN_PIN){ $("#libPct").value = b.dataset.p; $("#libMot").value = `Descuento rápido ${b.dataset.p}%`; $("#libErr").hidden = true; $("#libPin").focus(); toast(`🔒 ${b.dataset.p}% necesita el PIN del encargado`); return; }
@@ -2406,7 +2490,10 @@ $("#descBox").addEventListener("click", e => {
    Saldo = el de la planilla (al último sincronizado) + lo de esta PC posterior.
    ===================================================================== */
 let ccSel = null, ccMovs = {}, ccMovsT = {}, ccTras = null, pgMedio = "efectivo";
-const clientesCC = () => ((cat && cat.clientes) || []).filter(c => c.ctacte);
+const clientesCC = () => { const base = ((cat && cat.clientes) || []).filter(c => c.ctacte), e = EQ(); if(!e) return base;   // v3.85: + el equipo (Empleados → Cta cte)
+  const ya = new Set(base.map(c => kP(c.nombre)));
+  const eqC = n => ({nombre:n, tipo:"Equipo", pct:+e.pct || 30, ctacte:true, equipo:true});
+  return [...base.map(c => esEq(c.nombre) ? eqC(c.nombre) : c), ...e.personas.filter(n => !ya.has(kP(n))).map(eqC)]; };   // v3.86: si también está en Clientes, va como equipo
 function saldoCC(nom){
   const desde = (cat && cat.fecha) || 0, base = +((cat && cat.saldos) || {})[nom] || 0;
   const compras = sales.filter(s => s.cliente === nom && s.medio === "ctacte" && !s.anulada && s.ts > desde).reduce((a,s) => a + s.total, 0);
@@ -2415,8 +2502,10 @@ function saldoCC(nom){
   return base + compras - pagos + mods;
 }
 function renderCC(){
-  const q = norm($("#ccQ").value), l = clientesCC().filter(c => !q || norm(c.nombre).includes(q)).sort((a,b) => saldoCC(b.nombre) - saldoCC(a.nombre) || a.nombre.localeCompare(b.nombre));
-  $("#ccList").innerHTML = l.map(c => { const sd = saldoCC(c.nombre); return `<li><button data-n="${esc(c.nombre)}" aria-pressed="${c.nombre === ccSel}" type="button"><span>${/empresa/i.test(c.tipo) ? "🏢" : "👤"} ${esc(c.nombre)}</span><span class="${sd > 0 ? "debe" : ""}">${money(sd)}</span></button></li>`; }).join("")
+  const q = norm($("#ccQ").value), l = clientesCC().filter(c => !q || norm(c.nombre).includes(q)).sort((a,b) => (!!a.equipo - !!b.equipo) || (a.equipo ? a.nombre.localeCompare(b.nombre) : saldoCC(b.nombre) - saldoCC(a.nombre) || a.nombre.localeCompare(b.nombre)));
+  $("#ccList").innerHTML = l.map((c, i) => c.equipo   /* v3.85: el equipo al final y sin saldo a la vista (se ve al entrar a la cuenta) */
+      ? `${!i || !l[i-1].equipo ? `<li class="eq-sep">👥 Equipo</li>` : ""}<li><button data-n="${esc(c.nombre)}" aria-pressed="${c.nombre === ccSel}" type="button"><span class="eq-n">${esc(c.nombre)}</span><span class="note">ver cuenta</span></button></li>`
+      : (() => { const sd = saldoCC(c.nombre); return `<li><button data-n="${esc(c.nombre)}" aria-pressed="${c.nombre === ccSel}" type="button"><span>${/empresa/i.test(c.tipo) ? "🏢" : "👤"} ${esc(c.nombre)}</span><span class="${sd > 0 ? "debe" : ""}">${money(sd)}</span></button></li>`; })()).join("")
     || `<li class="empty">${clientesCC().length ? "Sin resultados." : "Todavía no hay clientes de cuenta corriente. Creá uno con ＋ Nuevo."}</li>`;
   renderCCDet();
 }
@@ -2430,8 +2519,8 @@ async function renderCCDet(){
   const ids = new Set(loc.map(x => x.id)), movs = [...loc, ...srv.filter(x => !ids.has(x.id))].sort((a,b) => b.ts - a.ts).slice(0, 40);
   const modificable = x => /^compra/i.test(x.mov) && !x.anulado && x.fecha < ymd(new Date());
   const anulable = x => x.pago && !x.anulado && x.ts > Math.max(corte(), inicioHoy());
-  $("#ccDet").innerHTML = `<h3>${/empresa/i.test(c.tipo) ? "🏢" : "👤"} ${esc(c.nombre)}${c.pct ? ` <span class="pill">descuento ${c.pct}%</span>` : ""}</h3>
-    <p class="note" style="margin:6px 0 0">Saldo</p><div class="cc-saldo${sd > 0 ? " debe" : ""}">${money(sd)}</div><p class="note">${sd > 0 ? "Debe" : sd < 0 ? "A favor del cliente" : "Al día"}</p>
+  $("#ccDet").innerHTML = `<h3${c.equipo ? ' class="eq-n"' : ""}>${c.equipo ? "👥" : /empresa/i.test(c.tipo) ? "🏢" : "👤"} ${esc(c.nombre)}${c.pct ? ` <span class="pill">descuento ${c.pct}%</span>` : ""}</h3>
+    <p class="note" style="margin:6px 0 0">Saldo</p><div class="cc-saldo${sd > 0 ? " debe" : ""}">${money(sd)}</div><p class="note">${sd > 0 ? "Debe" : sd < 0 ? "A favor del cliente" : "Al día"}</p>${c.equipo && EQ() && +EQ().tope > 0 ? `<p class="note">👥 Equipo · tope ${money(EQ().tope)} · le quedan ${money(Math.max(0, EQ().tope - sd))} (pasarlo pide PIN) · la SUBE no va a la cuenta</p>` : ""}
     <div class="bar2"><button class="btn primary" id="ccCompra" type="button">🛒 Cargar compra</button><button class="btn" id="ccPago" type="button">💵 Registrar pago</button><button class="btn" id="ccAjuste" type="button" title="Corrige el saldo sin mover plata">± Ajuste</button></div>
     <table class="cc-mov"><tr><th>Fecha</th><th>Movimiento</th><th class="r">Monto</th><th></th></tr>
     ${movs.map(x => `<tr class="${x.anulado ? "anul" : ""}"><td>${fechaAR(x.fecha)} ${esc(x.hora || "")}</td><td>${/^pago/i.test(x.mov) ? `💵 Pago${x.medio ? " · " + esc(medioL(x.medio)) : ""}` : /^ajuste/i.test(x.mov) ? "± Ajuste" : `🛒 Compra ${factBtn(x)}`}${x.nota ? ` <span class="note">${esc(x.nota)}</span>` : ""}${x.sucursal && x.sucursal !== cfg.suc ? ` <span class="note">(${esc(x.sucursal)})</span>` : ""}</td>
@@ -2455,7 +2544,8 @@ $("#ccDet").addEventListener("click", e => {
 });
 function elegirCC(nom){   // fija el cliente de la venta; si tiene % de descuento y no hay otro elegido, se aplica
   ccCli = nom; const c = clientesCC().find(x => x.nombre === nom);
-  if(c && c.pct && !descCli){ descCli = {tipo:"cliente", pct:c.pct, motivo:c.nombre}; descOn = true; }
+  if(c && c.equipo) elegirEquipoDesc(c.nombre);   // v3.85: 30 % del equipo
+  else if(c && c.pct && !descCli){ descCli = {tipo:"cliente", pct:c.pct, motivo:c.nombre}; descOn = true; }
   renderCart(); if(!$("#cobro").hidden) updVuelto();
 }
 function cargarCompraCC(nom){
@@ -2475,8 +2565,8 @@ $("#ccTag").addEventListener("click", e => { if(e.target.id !== "ccTagX") return
 /* elegir cliente desde el cobro (tecla C) */
 function abrirElegirCC(despues){ ccTras = despues; $("#ccPQ").value = ""; renderElegirCC(); $("#ccOverlay").hidden = false; setTimeout(() => $("#ccPQ").focus(), 30); }
 function renderElegirCC(){
-  const q = norm($("#ccPQ").value), l = clientesCC().filter(c => !q || norm(c.nombre).includes(q));
-  $("#ccPList").innerHTML = l.map(c => `<li><button data-n="${esc(c.nombre)}" type="button"><span>${/empresa/i.test(c.tipo) ? "🏢" : "👤"} ${esc(c.nombre)}</span><b>${money(saldoCC(c.nombre))}</b></button></li>`).join("")
+  const q = norm($("#ccPQ").value), l = clientesCC().filter(c => !q || norm(c.nombre).includes(q)).sort((a,b) => !!a.equipo - !!b.equipo);
+  $("#ccPList").innerHTML = l.map(c => `<li><button data-n="${esc(c.nombre)}" type="button">${c.equipo ? `<span class="eq-n">👥 ${esc(c.nombre)}</span><b class="note">equipo</b>` : `<span>${/empresa/i.test(c.tipo) ? "🏢" : "👤"} ${esc(c.nombre)}</span><b>${money(saldoCC(c.nombre))}</b>`}</button></li>`).join("")
     || `<li class="note">${clientesCC().length ? "Sin resultados." : "No hay clientes de cuenta corriente: creá uno."}</li>`;
 }
 function cerrarElegirCC(){ $("#ccOverlay").hidden = true; ccTras = null; }
@@ -2692,6 +2782,7 @@ function renderClientes(){
   const q = norm($("#cliQ").value), cl = ((cat && cat.clientes) || []).filter(c => !q || norm(c.nombre).includes(q));
   $("#cliList").innerHTML = cl.map(c => `<li><button data-n="${esc(c.nombre)}" aria-pressed="${!!(descCli && descCli.motivo === c.nombre)}"><span>${/empresa/i.test(c.tipo) ? "🏢" : "⭐"} ${esc(c.nombre)}</span><b>${c.pct}%</b></button></li>`).join("")
     || `<li class="note">${(cat && cat.clientes || []).length ? "Sin resultados." : "Todavía no hay clientes en la hoja Clientes de la planilla."}</li>`;
+  cliEquipo(q);   // v3.85
 }
 function cerrarClientes(){ $("#cliOverlay").hidden = true; renderDesc(); if($("#cobro").hidden) focusQ(); else if(medio === "efectivo") $("#pagaCon").focus(); }
 $("#cliQ").addEventListener("input", renderClientes);
@@ -2728,6 +2819,11 @@ function confirmar(){
   if(!medio2 && medio==="efectivo" && p && p<tot){ $("#cobroErr").textContent="El monto recibido es menor al total."; $("#cobroErr").hidden=false; return; }
   if(!medio2 && medio==="efectivo" && p > Math.max(tot * 20, 200000)){ $("#pagaCon").value = ""; updVuelto(); $("#pagaCon").focus();
     $("#cobroErr").textContent = `¿Paga con ${money(p)}? Parece un código de barras: se borró. Para agregar un producto, Esc.`; $("#cobroErr").hidden = false; avisarCobro("Revisá \"Paga con\""); return; }
+  if(!dos && medio === "ctacte" && !ccEdit && esEq(ccCli)){                                    // v3.85 · 👥 cuenta del equipo
+    if(cart.some(ES_SUBE)){ $("#cobroErr").textContent = "La SUBE no va a la cuenta del equipo: sacala de la venta y cobrala aparte."; $("#cobroErr").hidden = false; return; }
+    const e = EQ(), nuevo = saldoCC(ccCli) + tot;
+    if(e && +e.tope > 0 && nuevo > +e.tope && eqTopeOk !== ccCli + "|" + tot){ abrirTopeEq(ccCli, nuevo, +e.tope, tot); return; }
+  }
   if(ccEdit) return confirmarMod(tot, d);
   const t = new Date(), fecha = ymd(t);
   const s = {
@@ -2871,6 +2967,7 @@ $("#tkOverlay").addEventListener("click", e => { if(e.target.id==="tkOverlay") c
    12. TECLADO GLOBAL
    ===================================================================== */
 document.addEventListener("keydown", e => {
+  if(relojOv()) return;   // v3.85
   if(e.target && e.target.id === "notaTxt") return;
   if(!$("#faOverlay").hidden){ if(e.key==="Escape"){ e.preventDefault(); cerrarFaltante(); } return; }
   { const ov = ["#trOverlay","#vpOverlay","#arOverlay","#tpOverlay","#waOverlay","#avOverlay"].filter(s => !$(s).hidden);   // v3.74 · v3.80: manejan sus teclas; Esc cierra aunque el foco quede afuera
@@ -4448,7 +4545,7 @@ $("#bConfCierre").onclick = e => dobleToque(e.currentTarget, !cerrandoPend && ba
   }
   cfg.turno = null; cfg.fondoSig = c.fondo; guardar("cfg", cfg);   // el cierre termina el turno; el fondo queda para el próximo
   toast("Cierre guardado" + (cfg.url ? " y enviado a la planilla" : ""));
-  abrirApertura();
+  preguntarSalidas(abrirApertura);   // v3.85: cerrar la caja no es fichar la salida
 });
 function cierreTexto(c){
   return [
@@ -4590,6 +4687,7 @@ function payload(op){
   if(op.tipo==="plantilla"){ const p = plants.items.find(y => y.id === op.id); return p && {...p, tipo:"plantilla"}; }
   if(op.tipo==="faltanteEstado"){ const x=flEst[op.id]; return x && {tipo:"faltanteEstado", ids:op.id, estado:x.estado, sucursal:cfg.suc, quien:cfg.turno ? cfg.turno.cajero : ""}; }
   if(op.tipo==="ccModificar"){ const m=ccMods.find(x=>x.modId===op.id); return m && {...m, tipo:"ccModificar"}; }
+  if(op.tipo==="fichada"){ const f=fichadas.find(x=>x.id===op.id); return f && {tipo:"fichada", id:f.id, persona:f.persona, sucursal:f.sucursal, pc:f.pc, mov:f.mov, clase:f.clase, ts:f.ts}; }   // v3.85 · fichaje.gs v1.1
 }
 /* antes de enviar se confirma que la clave sigue siendo la del script: si no, lo pendiente se queda en la PC */
 const VERIFICAR_CADA = 5*60000;
@@ -4630,6 +4728,8 @@ function renderMeta(){
   const caj = cfg.turno ? cfg.turno.cajero : "—";
   $("#wAv").innerHTML = cfg.turno ? avatarDe(caj) : ""; $("#wCaj").textContent = caj;
   $("#wSuc").textContent = cfg.suc ? `${SUC_LBL(cfg.suc)}${cfg.pc ? " · PC "+cfg.pc : ""}${cfg.turno ? " · desde "+hm(new Date(cfg.turno.desde)) : ""}` : "";
+  { const n = cfg.turno && cfg.turno.cajero, ok = !!n && esEq(n); $("#wCC").hidden = !ok; if(ok) $("#wCC").textContent = `👛 Mi cuenta: ${money(saldoCC(n))}`; }   // v3.85: solo el titular, en su tarjeta
+  renderRelojBtn();
   $("#hoy").textContent = new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"}).replace(/^./, c => c.toUpperCase());
   const ms = $("#mSync");
   $("#demoBar").hidden = !DEMO; $("#pruebaBar").hidden = !PRUEBA; $("#betaBar").hidden = !BETA; $("#betaVer").textContent = VERSION.split(" ").pop();   // v3.52: la beta dice qué versión es $("#bNota").hidden = !turnoAbierto();
@@ -4704,6 +4804,7 @@ $("#bReenviar").onclick = e => {
     pagosCC.forEach(x => { sumar("pagoCC", x.id); if(x.anulado) sumar("pagoCCAnul", x.id); });
     ((cat && cat.clientes) || []).forEach(c => { if(c.id) sumar("cliente", c.id); });   // clientes creados en esta PC
     gastos.forEach(g => { sumar("gasto", g.id); if(g.anulado) sumar("gastoAnul", g.id); });
+    fichadas.forEach(f => sumar("fichada", f.id));   // v3.85
     verificada = 0; guardar("queue", queue); renderAjustes(); flush();
     toast(`🔁 ${queue.length - n0} envíos en camino. Dejá la caja abierta unos minutos.`, 5000);
   });
@@ -4714,6 +4815,258 @@ $("#bWipe").onclick = e => {
     sales=[]; cierres=[]; ultimaId=null; guardar("sales", sales); guardar("cierres", cierres); renderAjustes(); renderCart(); toast("Ventas de esta PC borradas");
   });
 };
+
+/* =====================================================================
+   17b. 🕰️ RELOJ FICHADOR Y 👥 CUENTA DEL EQUIPO (v3.85 · 5u tanda 2 · script v3.66 + fichaje.gs v1.1)
+   Reloj: registro, no control (sin PIN). Se ficha tocando la tarjeta (o número + Enter). Va por la cola como todo:
+   sin internet queda en la PC y la planilla usa la hora de la PC (marcada "hora PC").
+   · Para abrir el turno tiene que haber alguien adentro: "¿Quién atiende?" muestra solo a los que ficharon.
+   · Cerrar la caja no es fichar la salida: al cerrar, cada uno elige "Sale ahora" o "Se queda". A los que se quedan,
+     la caja les pregunta "¿Seguís ahí?" cada 10 min (Configuración); sin respuesta en 15 min, salida automática
+     a la hora del último "Sigo".
+   · Si alguien quedó adentro de un día anterior, al abrir se pregunta a qué hora se fue (salida "declarada").
+   Equipo (Empleados → Cta cte = SI, lo manda el script en "equipo"): 30 % en todo menos SUBE (también fotocopias y
+   kiosco), resmas al costo × 1,3 (el script manda solo el precio de empleado, nunca el costo), con cualquier medio.
+   A cuenta: sin SUBE y con tope (pasarlo pide el PIN del encargado). En el listado de cta. cte. van al final y sin
+   saldo a la vista: el saldo se ve al entrar a la cuenta, y el titular lo ve en su tarjeta ("Mi cuenta").
+   ===================================================================== */
+const FICH = {cada:10, margen:15};                     // los pisa lo que mande la planilla (Configuración → Reloj)
+let fich = leer("fich", {adentro:{}, otras:[], quedan:{}, srv:0});
+let fichadas = leer("fichadas", []).filter(f => Date.now() - f.ts < 4*864e5 || queue.some(o => o.tipo === "fichada" && o.id === f.id));
+let fichNoDisp = false;                                // el script contestó que no conoce el reloj (anterior a v3.66): se abre el turno como antes
+function kP(n){ return norm(String(n || "").trim()); }
+function sucF(){ return cfg.suc || aSuc || ""; }
+function relojActivo(){ return !fichNoDisp && empleados().length > 0; }
+function relojOv(){ return ["#reloj","#saleOv","#ayerOv","#seguis","#eqTope"].some(s => { const x = $(s); return x && !x.hidden; }); }
+function adentro(suc){ suc = suc || sucF();
+  return empleados().filter(e => { const a = fich.adentro[kP(e.nombre)]; return a && a.suc === suc; }).map(e => ({...fich.adentro[kP(e.nombre)], persona:e.nombre})); }
+function renderRelojBtn(){ try{ const b = $("#relN"); if(!b) return; const n = relojActivo() ? adentro().length : 0; b.hidden = !n; b.textContent = n; $("#bReloj").hidden = fichNoDisp; }catch(e){} }   // try: renderMeta puede llamarla antes de que cargue esta sección
+
+function fichar(persona, mov, clase, ts){
+  const suc = sucF(); if(!suc) return null;
+  ts = ts || Date.now();
+  const pc = cfg.pc || aPc || "", f = {id:`FI-${suc.slice(0,3)}${pc}-${ts.toString(36)}${Math.random().toString(36).slice(2,5)}`, persona, sucursal:suc, pc, mov, clase:clase || "normal", ts};
+  fichadas.push(f); guardar("fichadas", fichadas); encolar("fichada", f.id);
+  const k = kP(persona);
+  if(mov === "entra") fich.adentro[k] = {suc, desde:ts};
+  else { delete fich.adentro[k]; delete fich.quedan[k]; }
+  guardar("fich", fich); renderRelojBtn();
+  return f;
+}
+/* quién está adentro según la planilla (todas las PC de la sucursal) + lo de esta PC que todavía no llegó */
+async function cargarAbiertas(){
+  const suc = sucF(); if(DEMO || !cfg.url || !suc) return;
+  try{
+    const r = await api("fich-abiertas", {sucursal:suc});
+    if(!r || !Array.isArray(r.abiertas)){ if(r && /desconocida/i.test(r.error || "")){ fichNoDisp = true; renderRelojBtn(); if(!$("#apertura").hidden) renderApertura(); } return; }
+    fichNoDisp = false;
+    if(+r.cada > 0) FICH.cada = +r.cada; if(+r.margen > 0) FICH.margen = +r.margen;
+    const nuevo = {};
+    r.abiertas.forEach(a => { nuevo[kP(a.persona)] = {suc, desde:+a.desde || Date.now()}; });
+    fichadas.filter(f => f.sucursal === suc && queue.some(o => o.tipo === "fichada" && o.id === f.id)).sort((a,b) => a.ts - b.ts)
+      .forEach(f => { const k = kP(f.persona); if(f.mov === "entra") nuevo[k] = {suc, desde:f.ts}; else delete nuevo[k]; });
+    fich.adentro = nuevo; fich.otras = (r.otras || []).map(o => ({persona:o.persona, sucursal:o.sucursal}));
+    Object.keys(fich.quedan).forEach(k => { if(!nuevo[k]) delete fich.quedan[k]; });
+    fich.srv = Date.now(); guardar("fich", fich); renderRelojBtn();
+    if(!$("#apertura").hidden) renderApertura();
+    if(!$("#reloj").hidden) renderReloj();
+  }catch(e){}
+}
+
+/* ---------- el reloj ---------- */
+let rlModo = "turno", rlPide = null, rlPideT = 0, rlSello = null, rlSelloT = null;
+function abrirReloj(modo){
+  if(!relojActivo()){ toast(fichNoDisp ? "El reloj necesita el script v3.66 en la planilla" : "La lista del equipo aparece cuando la caja se conecta a la planilla"); return; }
+  if(!sucF()){ toast("Primero elegí la sucursal"); return; }
+  rlModo = modo || "turno"; rlPide = null; $("#rlMsg").textContent = ""; $("#rlNum").value = ""; $("#rlHora").textContent = hm(new Date());
+  renderReloj(); $("#reloj").hidden = false; setTimeout(() => $("#rlNum").focus(), 30);
+  cargarAbiertas();
+}
+function cerrarReloj(){
+  $("#reloj").hidden = true; rlPide = null;
+  if(!$("#apertura").hidden){ renderApertura(); setTimeout(() => ($("#aEmp button[aria-pressed=true]") ? $("#bAbrir") : $("#aEmp button") || $("#aReloj")).focus(), 30); }
+  else if(turnoAbierto()) focusQ();
+  setTimeout(revisarAyer, 200);
+}
+function renderReloj(){
+  const suc = sucF(), ad = {}, otras = {};
+  adentro(suc).forEach(a => ad[kP(a.persona)] = a);
+  (fich.otras || []).forEach(o => otras[kP(o.persona)] = o.sucursal);
+  const pc = cfg.pc || aPc; $("#rlSuc").textContent = SUC_LBL(suc) + (pc ? " · PC " + pc : "");
+  $("#rlAviso").hidden = !(rlModo === "porton" && !Object.keys(ad).length);
+  $("#rlRack").innerHTML = empleados().map((e, i) => { const k = kP(e.nombre), a = ad[k], o = !a && otras[k];
+    return `<button class="rl-card${a ? " in" : ""}${o ? " otra" : ""}${rlPide === k ? " pide" : ""}" data-n="${esc(e.nombre)}" type="button" aria-pressed="${!!a}">`
+      + `<span class="n">${i + 1}</span><span class="av56">${avatarDe(e.nombre)}</span><b>${esc(e.nombre)}</b>`
+      + `<small>${a ? (a.desde < inicioHoy() ? "adentro desde ayer" : "entró " + hm(new Date(a.desde))) : o ? "figura en " + esc(SUC_LBL(o)) : "afuera"}</small>`
+      + `${rlSello && rlSello.k === k ? `<span class="rl-sello">${rlSello.t}</span>` : ""}</button>`; }).join("");
+  if(!$("#reloj").hidden && !$("#reloj").contains(document.activeElement)) $("#rlNum").focus();   // el cursor no se pierde al redibujar
+}
+function sello(k, t){ rlSello = {k, t}; renderReloj(); clearTimeout(rlSelloT); rlSelloT = setTimeout(() => { rlSello = null; if(!$("#reloj").hidden) renderReloj(); }, 1600); }
+const FICH_PAUSA = 2 * 60000;                          // v3.86: después de fichar, esa tarjeta no acepta otro cambio por 2 min (toques por error)
+function tocarTarjeta(nombre){
+  const k = kP(nombre), a = fich.adentro[k] && fich.adentro[k].suc === sucF(), h = hm(new Date());
+  const ult = fichadas.filter(f => kP(f.persona) === k).reduce((m, f) => Math.max(m, f.ts), 0);
+  if(ult && Date.now() - ult < FICH_PAUSA && Date.now() >= ult){
+    rlPide = null; renderReloj();
+    $("#rlMsg").textContent = `⏳ ${nombre} ya fichó a las ${hm(new Date(ult))}. Para que no haya toques por error, la tarjeta se puede volver a tocar en ${Math.ceil((FICH_PAUSA - (Date.now() - ult)) / 60000)} min.`;
+    return; }
+  if(!a){
+    const o = (fich.otras || []).find(x => kP(x.persona) === k);
+    rlPide = null; fichar(nombre, "entra"); sello(k, "ENTRÓ " + h);
+    $("#rlMsg").textContent = `¡Hola, ${nombre}! Entrada ${h}` + (o ? ` · figuraba adentro en ${SUC_LBL(o.sucursal)}: avisale al encargado` : "");
+    if(rlModo === "porton" && !$("#apertura").hidden){ aEmp = nombre; setTimeout(() => { if(!$("#reloj").hidden) cerrarReloj(); }, 1200); }
+    return;
+  }
+  if(rlPide !== k || Date.now() - rlPideT > 4000){                // la salida se confirma: un toque de más no te saca
+    rlPide = k; rlPideT = Date.now(); $("#rlMsg").textContent = `¿${nombre} se va? Tocá de nuevo (o Enter) para fichar la salida.`; renderReloj(); return; }
+  rlPide = null; fichar(nombre, "sale"); sello(k, "SALIÓ " + h);
+  $("#rlMsg").textContent = `¡Chau, ${nombre}! Salida ${h}`;
+  if(cfg.turno && kP(cfg.turno.cajero) === k) toast(`${nombre}: fichaste la salida. Si sigue atendiendo otra persona, tocá "Cambiar cajero"`, 6000);
+}
+$("#bReloj").onclick = () => abrirReloj("turno");
+$("#aReloj").onclick = () => abrirReloj("porton");
+$("#rlListo").onclick = cerrarReloj;
+$("#rlRack").addEventListener("click", e => { const b = e.target.closest(".rl-card"); if(b) tocarTarjeta(b.dataset.n); });
+document.addEventListener("keydown", e => {   // en captura: anda aunque el cursor haya quedado afuera (al redibujar las tarjetas)
+  if($("#reloj").hidden || !$("#ayerOv").hidden) return;
+  e.stopPropagation();
+  if(e.key === "Escape"){ e.preventDefault(); cerrarReloj(); return; }
+  if(/^\d$/.test(e.key) && e.target.id !== "rlNum"){ e.preventDefault(); const n = $("#rlNum"); n.value = (n.value + e.key).slice(-2); n.focus(); return; }
+  if(e.key === "Enter" && e.target.id !== "rlNum"){ if(e.target.closest && e.target.closest(".rl-card, #rlListo")) return; e.preventDefault(); $("#rlNum").focus(); }
+  if(e.key === "Enter" && (e.target.id === "rlNum" || document.activeElement === $("#rlNum"))){
+    e.preventDefault(); const v = $("#rlNum").value.trim(); $("#rlNum").value = "";
+    if(!v){ if(rlPide){ const p = empleados().find(x => kP(x.nombre) === rlPide); if(p) tocarTarjeta(p.nombre); } return; }
+    const p = empleados()[+v - 1];
+    if(!p){ $("#rlMsg").textContent = `No hay tarjeta ${v}.`; return; }
+    tocarTarjeta(p.nombre);
+  }
+}, true);
+setInterval(() => { if(!$("#reloj").hidden) $("#rlHora").textContent = hm(new Date()); }, 1000);
+
+/* ---------- portón al abrir el turno + salida de ayer sin fichar ---------- */
+async function portonApertura(){
+  if(!relojActivo() || !aSuc) return;
+  await cargarAbiertas();
+  if($("#apertura").hidden || !$("#reloj").hidden || !relojActivo()) return;
+  if(!adentro(aSuc).length) abrirReloj("porton"); else revisarAyer();
+}
+let ayP = null;
+function revisarAyer(){
+  if(!relojActivo() || !$("#ayerOv").hidden || !$("#reloj").hidden || !$("#saleOv").hidden) return;
+  const x = adentro().find(a => a.desde < inicioHoy() && !fich.quedan[kP(a.persona)] && !(ayP && ayP.salteado && ayP.salteado[kP(a.persona)]));
+  if(!x) return;
+  const d = new Date(x.desde), c = cierres.filter(c => c.sucursal === sucF() && c.hasta && ymd(new Date(c.hasta)) === ymd(d)).pop();
+  ayP = {...x, salteado:(ayP && ayP.salteado) || {}};
+  $("#ayTit").textContent = `🕰️ ¿A qué hora se fue ${x.persona}?`;
+  $("#ayTxt").textContent = `Entró el ${fechaAR(ymd(d))} a las ${hm(d)} y no fichó la salida. Poné la hora aproximada de ese día.`;
+  $("#ayHora").value = c ? hm(new Date(c.hasta)) : ""; $("#ayErr").hidden = true; $("#ayerOv").hidden = false; setTimeout(() => $("#ayHora").focus(), 30);
+}
+$("#ayOk").onclick = () => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec($("#ayHora").value), err = t => { $("#ayErr").textContent = t; $("#ayErr").hidden = false; };
+  if(!m || !ayP) return err("Poné la hora (por ejemplo 20:30).");
+  const d = new Date(ayP.desde); d.setHours(+m[1], +m[2], 0, 0);
+  if(d.getTime() <= ayP.desde) return err(`Tiene que ser después de las ${hm(new Date(ayP.desde))}.`);
+  fichar(ayP.persona, "sale", "declarada", d.getTime()); $("#ayerOv").hidden = true; toast(`🕰️ Salida de ${ayP.persona} guardada (${hm(d)})`);
+  if(!$("#apertura").hidden) renderApertura();
+  setTimeout(revisarAyer, 200);
+};
+$("#ayDespues").onclick = () => { if(ayP) ayP.salteado[kP(ayP.persona)] = 1; $("#ayerOv").hidden = true; setTimeout(revisarAyer, 200); };
+$("#ayerOv").addEventListener("keydown", e => { e.stopPropagation(); if(e.key === "Enter"){ e.preventDefault(); $("#ayOk").click(); } if(e.key === "Escape"){ e.preventDefault(); $("#ayDespues").click(); } });
+
+/* ---------- al cerrar la caja: Sale ahora / Se queda ---------- */
+let saleSel = {}, saleTras = null;
+function preguntarSalidas(despues){
+  const l = relojActivo() ? adentro() : [];
+  if(!l.length){ despues(); return; }
+  saleSel = {}; saleTras = despues;
+  $("#saleLista").innerHTML = l.map(a => `<div class="sale-fila" data-n="${esc(a.persona)}"><span><span class="av32">${avatarDe(a.persona)}</span><b>${esc(a.persona)}</b><small>entró ${hm(new Date(a.desde))}</small></span>`
+    + `<span class="seg"><button type="button" data-v="sale" aria-pressed="false">🚪 Sale ahora</button><button type="button" data-v="queda" aria-pressed="false">⏳ Se queda</button></span></div>`).join("");
+  $("#saleErr").hidden = true; $("#saleOv").hidden = false; setTimeout(() => { const b = $("#saleLista button"); if(b) b.focus(); }, 30);
+}
+$("#saleLista").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if(!b) return; const f = b.closest(".sale-fila");
+  saleSel[f.dataset.n] = b.dataset.v; f.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#saleErr").hidden = true; });
+$("#saleOk").onclick = () => {
+  const filas = [...document.querySelectorAll("#saleLista .sale-fila")], falta = filas.filter(f => !saleSel[f.dataset.n]);
+  if(falta.length){ $("#saleErr").textContent = `Falta elegir para ${falta.map(f => f.dataset.n).join(" y ")}.`; $("#saleErr").hidden = false; return; }
+  const ahora = Date.now(), quedan = [];
+  filas.forEach(f => { const n = f.dataset.n; if(saleSel[n] === "sale") fichar(n, "sale", "normal", ahora); else { fich.quedan[kP(n)] = {persona:n, sigo:ahora, preg:0}; quedan.push(n); } });
+  guardar("fich", fich); $("#saleOv").hidden = true;
+  if(quedan.length) toast(`⏳ ${quedan.join(" y ")}: la caja les va a preguntar cada ${FICH.cada} min si siguen. Al irse, fichen la salida en 🕰️`, 7000);
+  const t = saleTras; saleTras = null; if(t) t();
+};
+$("#saleOv").addEventListener("keydown", e => { e.stopPropagation(); if(e.key === "Enter" && !e.target.closest(".seg")){ e.preventDefault(); $("#saleOk").click(); } });
+
+/* ---------- "¿Seguís ahí?" a los que se quedaron ---------- */
+let sgP = null;
+function revisarQuedan(){
+  const ahora = Date.now();
+  Object.entries(fich.quedan).forEach(([k, q]) => {
+    if(!fich.adentro[k] || q.sigo < inicioHoy()){ delete fich.quedan[k]; return; }   // de otro día: lo resuelve "¿a qué hora se fue?"
+    if(q.preg && ahora - q.preg >= FICH.margen * 60000){                            // no contestó: salida automática a la hora del último "Sigo"
+      fichar(q.persona, "sale", "automatica", q.sigo);
+      if(sgP === k){ $("#seguis").hidden = true; sgP = null; }
+      toast(`🕰️ ${q.persona} no contestó: salida automática a las ${hm(new Date(q.sigo))}`, 7000);
+    }
+  });
+  guardar("fich", fich);
+  if(sgP || !$("#saleOv").hidden) return;
+  const k = Object.keys(fich.quedan).find(x => !fich.quedan[x].preg && ahora - fich.quedan[x].sigo >= FICH.cada * 60000);
+  if(!k) return;
+  const q = fich.quedan[k]; q.preg = ahora; sgP = k; guardar("fich", fich);
+  $("#sgTit").textContent = `¿Seguís ahí, ${q.persona}?`;
+  $("#sgTxt").textContent = `La caja ya se cerró. Si te vas, tocá "Me voy" y queda fichada la salida. Si nadie contesta en ${FICH.margen} min, la salida queda a las ${hm(new Date(q.sigo))}.`;
+  $("#seguis").hidden = false; setTimeout(() => $("#sgSigo").focus(), 30);
+}
+$("#sgSigo").onclick = () => { const q = fich.quedan[sgP]; if(q){ q.sigo = Date.now(); q.preg = 0; guardar("fich", fich); toast(`👍 Sigue ${q.persona}`); } $("#seguis").hidden = true; sgP = null; };
+$("#sgMeVoy").onclick = () => { const q = fich.quedan[sgP]; if(q){ fichar(q.persona, "sale"); toast(`🚪 ¡Chau, ${q.persona}! Salida ${hm(new Date())}`); } $("#seguis").hidden = true; sgP = null; };
+$("#seguis").addEventListener("keydown", e => { e.stopPropagation(); if(e.key === "Enter" && e.target.id !== "sgMeVoy"){ e.preventDefault(); $("#sgSigo").click(); } });
+setInterval(revisarQuedan, 30000);
+
+/* ---------- 👥 cuenta del equipo ---------- */
+function EQ(){ return cat && cat.equipo && Array.isArray(cat.equipo.personas) ? cat.equipo : null; }
+function esEq(n){ const e = EQ(); return !!(e && n && e.personas.some(p => kP(p) === kP(n))); }
+function ES_SUBE(l){ return /^SUBE$/i.test(String(l.cat || "").trim()); }
+/* 30 % sobre el precio de lista en todo (también copias y kiosco) menos SUBE; si un combo ya baja más, queda el combo.
+   Resmas: el precio de empleado que manda el script (costo × 1,3); sin costo cargado, el tope de siempre (15 %) */
+function descEquipo(){
+  const e = EQ(); if(!e) return 0; const pct = +e.pct || 30;
+  return r10(cart.reduce((a, l) => {
+    if(ES_SENA(l) || l.pd || ES_SUBE(l)) return a;
+    const s = subt(l), lista = l.cant * l.precio;
+    if(String(l.cat || "").trim().toUpperCase() === "RESMAS"){ const pe = +((e.resmas || {})[l.cod]); return a + (pe > 0 ? Math.max(0, s - l.cant * pe) : descLinea(l, pct)); }
+    return a + Math.max(0, s - lista * (1 - pct / 100));
+  }, 0));
+}
+function elegirEquipoDesc(n){ const e = EQ(); if(!e) return; descCli = {tipo:"empleado", pct:+e.pct || 30, motivo:n}; descOn = true; }
+function cliEquipo(q){   // "👤 Cliente / otro": el equipo va al final, en verde azulado
+  const e = EQ(); if(!e) return; const l = e.personas.filter(n => !q || norm(n).includes(q)); if(!l.length) return;
+  const ul = $("#cliList"); ul.querySelectorAll("button[data-n]").forEach(b => { if(esEq(b.dataset.n)) b.closest("li").remove(); });   // v3.86: si también está en Clientes, va como equipo
+  if(ul.querySelector("li.note") || !ul.querySelector("li")) ul.innerHTML = "";
+  ul.insertAdjacentHTML("beforeend", `<li class="eq-sep">👥 Equipo · ${+e.pct || 30} % en todo (menos SUBE)</li>` + l.map(n =>
+    `<li><button data-eq="${esc(n)}" aria-pressed="${!!(descCli && descCli.tipo === "empleado" && descCli.motivo === n)}" type="button"><span class="eq-n">${esc(n)}</span><b>${+e.pct || 30}%</b></button></li>`).join(""));
+}
+$("#cliList").addEventListener("click", e => { const b = e.target.closest("button[data-eq]"); if(!b) return; elegirEquipoDesc(b.dataset.eq); cerrarClientes(); updVuelto(); });
+let eqTopeOk = "", etKey = "";
+function abrirTopeEq(nom, nuevo, tope, tot){
+  etKey = nom + "|" + tot;
+  $("#etTxt").textContent = `Con esta compra, ${nom} queda debiendo ${money(nuevo)} y el tope es ${money(tope)}. Para pasarlo hace falta el PIN del encargado.`;
+  $("#etPin").value = ""; $("#etErr").hidden = true; $("#eqTope").hidden = false; setTimeout(() => $("#etPin").focus(), 30);
+}
+$("#etOk").onclick = async () => {
+  const pin = $("#etPin").value.trim(), err = m => { $("#etErr").textContent = m; $("#etErr").hidden = false; };
+  if(!pin) return err("Falta el PIN del encargado.");
+  $("#etOk").textContent = "Verificando…";
+  try{
+    const ok = DEMO ? pin === "1234" : !!(cfg.url && (await api("autorizar", {pin})).ok);
+    if(!ok) return err(DEMO ? "En la demo el PIN es 1234." : cfg.url ? "PIN incorrecto (después de 5 errores se bloquea 10 minutos)." : "Sin conexión con la planilla no se puede autorizar.");
+    $("#eqTope").hidden = true; eqTopeOk = etKey; confirmar(); eqTopeOk = "";
+  }catch(e){ err("No se pudo verificar el PIN: revisá la conexión."); }
+  finally{ $("#etOk").innerHTML = "Autorizar <kbd>Enter</kbd>"; }
+};
+$("#etNo").onclick = () => { $("#eqTope").hidden = true; };
+$("#eqTope").addEventListener("keydown", e => { e.stopPropagation(); if(e.key === "Enter"){ e.preventDefault(); $("#etOk").click(); } if(e.key === "Escape"){ e.preventDefault(); $("#etNo").click(); } });
+renderRelojBtn();
+setTimeout(cargarAbiertas, 2500); setInterval(cargarAbiertas, 10 * 60000);
 
 /* =====================================================================
    18. ARRANQUE
