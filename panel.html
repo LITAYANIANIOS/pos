@@ -11,9 +11,11 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.22
+   PANEL · DA BOX                                                 v2.23
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (productos).
+   v2.23: ⏱ HORAS (reloj fichador · fichaje.gs v1.4): horas por persona, fichadas (anular y agregar), vacaciones y enfermedad,
+          compras del equipo (quién cobró, saldo vs tope) y descuento de sueldo. Encargado edita; dueño solo mira. Se carga al abrirla.
    v2.22: 🏷️ etiquetas nuevas (comun/etiquetas.js v1.1, ?v=2): la de UNIDAD con el precio separado del nombre y "c/u" al lado; la de
           PROMO con borde en zigzag, "3 x $1.200" grande y franja negra "$400 c/u · Suelta $500". Si un combo no da justo por unidad
           (3 x $1.000 = $333,33 c/u) avisa al sumarlo y al imprimir, con el precio que daría justo.
@@ -181,6 +183,14 @@ tr.sb-abierto td{background:var(--surface-2)}
 .pr-prov h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
 iframe.embebido{width:100%;height:calc(100vh - 120px);min-height:520px;border:0;border-radius:var(--r);background:var(--bg)}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.ho-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px}
+.ho-c{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--surface-2,rgba(0,0,0,.05));border:1px solid var(--line);white-space:nowrap}
+.ho-c.bad,.t-bad{color:var(--bad,#c0392b);font-weight:700}
+.ho-anul td{color:var(--muted);text-decoration:line-through}.ho-anul td:last-child{text-decoration:none}
+.ho-in td{color:var(--muted)}
+.ho-f{margin:0 0 10px}.ho-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
+.ho-form .campo{width:auto}.ho-n{width:110px!important}
+.ho-tw{max-height:460px;overflow:auto}
 </style>
 </head>
 <body>
@@ -211,6 +221,7 @@ iframe.embebido{width:100%;height:calc(100vh - 120px);min-height:520px;border:0;
   <section id="s-falt" hidden></section>
   <section id="s-prov" hidden></section>
   <section id="s-listas" hidden></section>
+  <section id="s-horas" hidden></section>
 </main>
 </div>
 
@@ -224,7 +235,7 @@ const {$, esc, money, millones, pct, pad, ymd, fechaAR, norm, hace, leerLS, guar
 /* =====================================================================
    1. CONFIGURACIÓN
    ===================================================================== */
-const SECCIONES = {vivo:["🟢","En vivo"], ventas:["📈","Ventas"], mensual:["📅","Meses"], cierres:["💵","Cierres"], sobres:["💰","Sobres"], cobros:["💳","Cobros"], control:["🔍","Control"], productos:["📦","Productos"], precios:["🏷️","Precios"], falt:["📝","Faltantes"], prov:["💲","Proveedores"], listas:["📚","Listas"]};
+const SECCIONES = {vivo:["🟢","En vivo"], ventas:["📈","Ventas"], mensual:["📅","Meses"], cierres:["💵","Cierres"], sobres:["💰","Sobres"], cobros:["💳","Cobros"], control:["🔍","Control"], productos:["📦","Productos"], precios:["🏷️","Precios"], falt:["📝","Faltantes"], prov:["💲","Proveedores"], listas:["📚","Listas"], horas:["⏱","Horas"]};
 const ROLES = {admin:"Encargado", dueno:"Dueño", compras:"Compras"};
 const CON_COMPRAS = ["admin","compras"];                    // roles que ven el link al tablero de compras
 const PERIODOS = [[1,"Hoy"],[7,"7 días"],[30,"30 días"],[90,"90 días"],[365,"1 año"]];
@@ -282,7 +293,8 @@ function armarNav(){
   const secs = D.secciones.filter(s => SECCIONES[s]);
   if(["admin","dueno"].includes(D.rol) && !secs.includes("precios")) secs.push("precios");   // cambiar precios: la planilla vuelve a pedir la clave en cada cambio
   if(CON_COMPRAS.includes(D.rol)) secs.push("listas");                                      // v2.17: 📚 Listas (Roman y Joa)
-  if(CON_COMPRAS.includes(D.rol)) secs.push("prov");                                        // v2.13: 📝 Faltantes se abre en otra pestaña (botón en la barra)                                  // se abren acá adentro con la misma clave (faltantes.html y proveedores.html)
+  if(CON_COMPRAS.includes(D.rol)) secs.push("prov");
+  if(["admin","dueno"].includes(D.rol)) secs.push("horas");                                  // v2.23: ⏱ Horas (Juani solo mira)                                        // v2.13: 📝 Faltantes se abre en otra pestaña (botón en la barra)                                  // se abren acá adentro con la misma clave (faltantes.html y proveedores.html)
   if(D.rol === "compras"){ secs.sort((a, b) => (a === "productos") - (b === "productos")); if(!tab) tab = "prov"; }   // Joa arranca en Faltantes
   if(!secs.includes(tab)) tab = secs[0];
   $("#nav").innerHTML = secs.map(s => `<button role="tab" data-s="${s}" aria-selected="${s===tab}"><i class="emo">${SECCIONES[s][0]}</i>${SECCIONES[s][1]}</button>`).join("")
@@ -298,7 +310,7 @@ function renderFiltros(){
   $("#fSuc").innerHTML = ["TODAS", ...SUCS].map(s => `<button data-s="${s}" aria-pressed="${s===suc}">${s==="TODAS" ? "Todas" : `<i class="dot" style="background:${SUC_COLOR[s]}"></i>${sucNom(s)}`}</button>`).join("");
   $("#fDias").hidden = ["vivo","mensual","cobros","sobres","precios","falt","prov","listas"].includes(tab); if($("#fDias").hidden) $("#fRango").hidden = true;         // esas secciones no dependen del período
   $("#fSuc").hidden = tab === "vivo" || tab === "precios";
-  document.querySelector("main > .filtros").hidden = ["precios","falt","prov"].includes(tab);
+  document.querySelector("main > .filtros").hidden = ["precios","falt","prov","horas"].includes(tab);   // v2.23: ⏱ Horas tiene su propio período
 }
 $("#fDias").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.d === "r"){ const f = $("#fRango"); f.hidden = !f.hidden; if(!f.hidden){ const r = rango || (D && D.r) || [ymd(new Date()), ymd(new Date())]; $("#rD").value = r[0]; $("#rH").value = r[1]; $("#rD").focus(); } return; }
@@ -318,7 +330,7 @@ $("#bTema").onclick = () => { const nuevo = esOscuro() ? "claro" : "oscuro"; doc
 pintarTema();
 /* si se cambia ☀️/🌙 en otra pestaña o en el panel, esta página lo sigue al instante */
 addEventListener("storage", e => { if(e.key !== "dabox.tema") return; const t = e.newValue; if(t === "claro" || t === "oscuro") document.documentElement.dataset.theme = t === "claro" ? "light" : "dark"; else delete document.documentElement.dataset.theme; if(typeof pintarTema === "function") pintarTema(); });
-setInterval(() => { if(D && !document.hidden && !$("#app").hidden && !sbAbierto && !["precios","falt","prov"].includes(tab)) actualizar(); }, REFRESCO_MIN*60000);   // en Precios no se redibuja (no se pierde lo escrito)   // no refresca con un sobre a medio cargar
+setInterval(() => { if(D && !document.hidden && !$("#app").hidden && !sbAbierto && !["precios","falt","prov","horas"].includes(tab)) actualizar(); }, REFRESCO_MIN*60000);   // en Precios no se redibuja (no se pierde lo escrito)   // no refresca con un sobre a medio cargar
 const deSuc = s => suc === "TODAS" || s === suc;
 
 function render(){
@@ -328,7 +340,136 @@ function render(){
   $("#titulo").innerHTML = `<i class="emo">${SECCIONES[tab][0]}</i>${SECCIONES[tab][1]}`;
   const gen = tab === "cobros" && D.cobros && D.cobros.generado ? D.cobros.generado : D.generado;   // v2.18: Cobros dice cuándo se calculó (caché de la planilla)
   $("#sAct").textContent = "Actualizado " + new Date(gen).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
-  ({vivo:rVivo, ventas:rVentas, mensual:rMensual, cierres:rCierres, sobres:rSobres, cobros:rCobros, control:rControl, productos:rProductos, precios:rPrecios, listas:rListas, falt:() => rEmbebido("falt"), prov:() => rEmbebido("prov")})[tab]();
+  ({vivo:rVivo, ventas:rVentas, mensual:rMensual, cierres:rCierres, sobres:rSobres, cobros:rCobros, control:rControl, productos:rProductos, precios:rPrecios, listas:rListas, horas:rHoras, falt:() => rEmbebido("falt"), prov:() => rEmbebido("prov")})[tab]();
+}
+/* =====================================================================
+   v2.23 · ⏱ HORAS — reloj fichador (fichaje.gs v1.4). Encargado: ve, corrige fichadas, carga V/E y descuenta del sueldo.
+   Dueño: solo mira. Se carga al abrirla (casi no se usa: para pagar horas y controlar las compras del equipo).
+   ===================================================================== */
+let HO = null, hoCargando = false, hoErr = null, hoPer = "mes", hoRango = null, hoVer = "", hoForm = "";
+const HO_TIPO = {normal:"", declarada:"✍️ declarada", automatica:"🤖 automática", "hora PC":"📴 hora PC", corregida:"✏️ corregida", traslado:"🔀 traslado"};
+const hoh = h => { const m = Math.round((+h || 0) * 60); return Math.floor(m / 60) + " h" + (m % 60 ? " " + pad(m % 60) : ""); };
+function hoFechas(){
+  const d = new Date();
+  if(hoPer === "ant"){ const a = new Date(d.getFullYear(), d.getMonth() - 1, 1), b = new Date(d.getFullYear(), d.getMonth(), 0); return [ymd(a), ymd(b)]; }
+  if(hoPer === "r" && hoRango) return hoRango;
+  return [ymd(new Date(d.getFullYear(), d.getMonth(), 1)), ymd(d)];
+}
+async function hoCargar(){
+  if(hoCargando) return; hoCargando = true; hoErr = null;
+  const [desde, hasta] = hoFechas(), q = {desde, hasta, _tiempo:90000};
+  try{
+    if(LA.demo) HO = hoDemo(desde, hasta);
+    else { const [h, l, e] = await Promise.all([LA.api("fich-horas", q), LA.api("fich-lista", q), LA.api("fich-equipo", q)]);
+      for(const r of [h, l, e]) if(r && r.error) throw {msg: /desconocida/i.test(r.error) ? "La planilla todavía no tiene fichaje.gs v1.4." : r.error};
+      HO = {desde, hasta, horas:h, lista:l, equipo:e, generado:Date.now()}; }
+  }catch(e){ if(e === "clave"){ hoCargando = false; LA.salir(LA.ERR.clave); return; } hoErr = LA.ERR[e] || (e && e.msg) || "No se pudo cargar."; }
+  finally{ hoCargando = false; }
+  if(tab === "horas") render();
+}
+function rHoras(){
+  const S = $("#s-horas"), [desde, hasta] = hoFechas(), adm = D.rol === "admin";
+  const barra = `<div class="ho-bar"><span class="seg">${[["mes","Este mes"],["ant","Mes pasado"],["r","📅 Fechas"]].map(([k,l]) => `<button data-hp="${k}" aria-pressed="${hoPer===k}">${l}</button>`).join("")}</span>
+    <span id="hoR" ${hoPer === "r" ? "" : "hidden"}><input type="date" class="campo" id="hoD" value="${desde}"> a <input type="date" class="campo" id="hoH" value="${hasta}"><button class="btn sm" id="hoOk" type="button">Ver</button></span>
+    <span class="note">del ${fechaAR(desde)} al ${fechaAR(hasta)}</span><button class="btn sm" id="hoAct" type="button">↻ Actualizar</button></div>`;
+  if(hoErr){ S.innerHTML = barra + `<div class="card empty">${esc(hoErr)} <button class="btn sm" id="hoReint" type="button">↻ Reintentar</button></div>`; return; }
+  if(!HO || HO.desde !== desde || HO.hasta !== hasta){ S.innerHTML = barra + `<div class="card empty">⏱ Cargando horas… <span class="m">(puede tardar hasta un minuto)</span></div>`; hoCargar(); return; }
+  const H = HO.horas, L = HO.lista.fichadas || [], E = HO.equipo, per = H.personas || [];
+  const conHoras = per.filter(p => p.horas > 0), totH = per.reduce((a,p) => a + p.horas, 0);
+  const alertas = p => (p.sinSalida||0) + (p.automaticas||0) + (p.declaradas||0) + (p.horaPC||0) + (p.largos||0);
+  const totAl = per.reduce((a,p) => a + alertas(p), 0), vDias = per.reduce((a,p) => a + p.V.dias, 0), eDias = per.reduce((a,p) => a + p.E.dias, 0);
+  const chips = p => [p.sinSalida && `<span class="ho-c bad">${p.sinSalida} sin salida</span>`, p.largos && `<span class="ho-c bad">${p.largos} turno${p.largos>1?"s":""} > 14 h</span>`,
+    p.automaticas && `<span class="ho-c">🤖 ${p.automaticas}</span>`, p.declaradas && `<span class="ho-c">✍️ ${p.declaradas}</span>`, p.horaPC && `<span class="ho-c">📴 ${p.horaPC}</span>`,
+    p.corregidas && `<span class="ho-c">✏️ ${p.corregidas}</span>`, p.enFeriado && `<span class="ho-c">🎌 ${p.enFeriado}</span>`, p.sinJornada && `<span class="ho-c bad">falta Horas/día</span>`].filter(Boolean).join(" ");
+  const nombres = per.map(p => p.persona);
+  const lVer = hoVer ? L.filter(f => f.persona === hoVer) : L;
+  const filaF = f => `<tr class="${f.anulada ? "ho-anul" : ""}"><td>${fechaAR(ymd(new Date(f.ts))).slice(0,5)} ${new Date(f.ts).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}</td><td>${esc(f.persona)}</td>
+    <td>${f.mov === "entra" ? "▶ Entra" : "■ Sale"}</td><td>${esc(sucNom(f.sucursal))}</td><td>${esc(HO_TIPO[f.tipo] ?? f.tipo)}${f.anulada ? " · anulada" : ""}${f.nota ? ` <span class="note">${esc(f.nota)}</span>` : ""}</td>
+    <td class="r">${adm && !f.anulada ? `<button class="btn sm" data-anular="${esc(f.id)}" type="button">Anular</button>` : ""}</td></tr>`;
+  const aus = H.ausencias || [];
+  const eqP = (E && E.personas) || [];
+  const selP = (id, v) => `<select class="campo" id="${id}">${nombres.map(n => `<option${n===v?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
+  S.innerHTML = barra + `<div class="grid">
+    <div class="tiles">
+      <div class="tile"><span>Horas fichadas</span><b>${hoh(totH)}</b><small>${conHoras.length} personas</small></div>
+      <div class="tile"><span>Para revisar</span><b${totAl ? ' class="t-bad"' : ""}>${totAl}</b><small>sin salida, automáticas, declaradas, hora PC</small></div>
+      <div class="tile"><span>Vacaciones · Enfermedad</span><b>${vDias} · ${eDias}</b><small>días en el período</small></div>
+      <div class="tile"><span>👥 Compras del equipo</span><b>${millones(eqP.reduce((a,p) => a + p.total, 0))}</b><small>${eqP.reduce((a,p) => a + p.compras, 0)} compras · ${money(eqP.reduce((a,p) => a + p.desc, 0))} de descuento</small></div>
+    </div>
+    <div class="card"><h3>Horas por persona</h3><p class="note">Entrada → salida de cada turno (el horario cortado cuenta como dos turnos). V y E se pagan como días × Horas/día de la hoja Empleados.</p>
+      <div class="tw"><table class="t-t"><tr><th>Persona</th><th class="r">Horas</th><th class="r">Días</th><th class="r">Turnos</th><th class="r">Vacaciones</th><th class="r">Enfermedad</th><th>Para revisar</th><th></th></tr>
+      ${per.map(p => `<tr${p.activo ? "" : ' class="ho-in"'}><td><b>${esc(p.persona)}</b>${p.horasDia ? ` <span class="note">${String(p.horasDia).replace(".",",")} h/día</span>` : ""}</td><td class="r"><b>${hoh(p.horas)}</b></td><td class="r">${p.diasTrabajados}</td><td class="r">${p.turnos}</td>
+        <td class="r">${p.V.dias ? `${p.V.dias} d${p.V.horas ? " · " + hoh(p.V.horas) : ""}` : ""}</td><td class="r">${p.E.dias ? `${p.E.dias} d${p.E.horas ? " · " + hoh(p.E.horas) : ""}` : ""}</td>
+        <td>${chips(p)}</td><td class="r"><button class="btn sm" data-ver="${esc(p.persona)}" type="button">${hoVer === p.persona ? "Todas" : "Fichadas"}</button></td></tr>`).join("")}</table></div>
+      <p class="note">🤖 automática: no contestó "¿Seguís ahí?" · ✍️ declarada: la hora la puso a mano (salida de ayer o del corte) · 📴 hora PC: la PC estaba sin internet · 🔀 traslado: pasó a otra sucursal</p></div>
+    <div class="card"><h3>Fichadas${hoVer ? " de " + esc(hoVer) : ""}</h3><p class="note">${HO.lista.total > L.length ? `Se muestran las últimas ${L.length} de ${HO.lista.total}. ` : ""}${adm ? "Una fichada mal hecha se anula y se agrega la correcta (queda quién corrigió)." : "Solo lectura."}</p>
+      ${adm ? `<div class="ho-f"><button class="btn sm" data-form="fich" type="button">＋ Agregar fichada</button>${hoForm === "fich" ? `<div class="ho-form">
+        ${selP("hfP", hoVer)} <select class="campo" id="hfS">${SUCS.map(s => `<option value="${s}">${esc(sucNom(s))}</option>`).join("")}</select>
+        <select class="campo" id="hfM"><option value="entra">Entra</option><option value="sale">Sale</option></select>
+        <input type="date" class="campo" id="hfF" value="${ymd(new Date())}"> <input type="time" class="campo" id="hfH"> <input class="campo" id="hfN" placeholder="Por qué (ej. se olvidó de fichar)" maxlength="120">
+        <button class="btn sm primary" id="hfOk" type="button">Guardar</button></div>` : ""}</div>` : ""}
+      ${lVer.length ? `<div class="tw ho-tw"><table class="t-t"><tr><th>Cuándo</th><th>Persona</th><th>Mov.</th><th>Sucursal</th><th>Tipo</th><th></th></tr>${lVer.map(filaF).join("")}</table></div>` : `<p class="empty">No hay fichadas en el período.</p>`}</div>
+      <div class="card"><h3>🏖️ Vacaciones y enfermedad</h3><p class="note">🔒 Enfermedad: solo tipo y fechas, nunca el motivo.</p>
+        ${adm ? `<div class="ho-f"><button class="btn sm" data-form="aus" type="button">＋ Cargar ausencia</button>${hoForm === "aus" ? `<div class="ho-form">
+          ${selP("haP", hoVer)} <select class="campo" id="haT"><option value="V">Vacaciones</option><option value="E">Enfermedad</option></select>
+          <input type="date" class="campo" id="haD"> a <input type="date" class="campo" id="haH"> <input class="campo ho-n" id="haDias" inputmode="numeric" placeholder="Días (opcional)">
+          <input class="campo" id="haN" placeholder="Nota (solo vacaciones)" maxlength="120"><button class="btn sm primary" id="haOk" type="button">Guardar</button></div>` : ""}</div>` : ""}
+        ${aus.length ? `<div class="tw"><table class="t-t"><tr><th>Persona</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th class="r">Días</th><th></th></tr>${aus.map(a => `<tr><td>${esc(a.persona)}</td><td>${a.tipo === "V" ? "Vacaciones" : "Enfermedad"}${a.nota ? ` <span class="note">${esc(a.nota)}</span>` : ""}</td>
+          <td>${fechaAR(a.desde)}</td><td>${fechaAR(a.hasta)}</td><td class="r">${a.dias || ""}</td><td class="r">${adm ? `<button class="btn sm" data-ausbaja="${esc(a.id)}" type="button">Borrar</button>` : ""}</td></tr>`).join("")}</table></div>` : `<p class="empty">Sin ausencias en el período.</p>`}
+        ${(H.feriados || []).filter(f => f[0] >= desde && f[0] <= hasta).length ? `<p class="note">🎌 Feriados: ${(H.feriados || []).filter(f => f[0] >= desde && f[0] <= hasta).map(f => `${fechaAR(f[0]).slice(0,5)} ${esc(f[1])}${f[2] === "No laborable" ? " (no laborable)" : ""}`).join(" · ")}</p>` : ""}</div>
+      <div class="card"><h3>👥 Compras del equipo</h3><p class="note">${E ? `${E.pct} % en todo (kiosco ${E.kiosco} %) · tope ${money(E.tope)} · ` : ""}compras con el descuento del equipo en el período y saldo de hoy. ⚠️ = se cobró a sí mismo.</p>
+        ${eqP.length ? `<div class="tw"><table class="t-t"><tr><th>Persona</th><th class="r">Compras</th><th class="r">Total</th><th class="r">Desc.</th><th class="r">Debe hoy</th><th>Cobró</th><th></th></tr>${eqP.map(p => `<tr><td><b>${esc(p.persona)}</b></td>
+          <td class="r">${p.compras}</td><td class="r">${money(p.total)}</td><td class="r">${money(p.desc)}</td><td class="r${p.sobreTope ? " t-bad" : ""}">${money(p.saldo)}</td>
+          <td>${Object.entries(p.cobro).map(([c,n]) => esc(c) + (n > 1 ? " ×" + n : "")).join(", ")}${p.autocobro ? ` <span class="ho-c bad">⚠️ ${p.autocobro}</span>` : ""}</td>
+          <td class="r">${adm && p.saldo > 0 ? `<button class="btn sm" data-sueldo="${esc(p.persona)}" type="button">Descontar del sueldo</button>` : ""}</td></tr>
+          ${hoForm === "sueldo:" + p.persona ? `<tr><td colspan="7"><div class="ho-form">Descontar del sueldo de <b>${esc(p.persona)}</b>: <input class="campo ho-n" id="hsM" inputmode="numeric" value="${Math.round(p.saldo)}"> <input class="campo" id="hsN" value="Descuento de sueldo ${new Date().toLocaleDateString("es-AR",{month:"long"})}" maxlength="120"> <button class="btn sm primary" id="hsOk" data-p="${esc(p.persona)}" type="button">Descontar</button> <span class="note">Baja el saldo; no entra en ningún cierre.</span></div></td></tr>` : ""}`).join("")}</table></div>`
+          : `<p class="empty">Nadie del equipo tiene Cta cte = SI en Empleados.</p>`}</div>
+  </div>`;
+}
+async function hoEscribir(accion, datos, ok){
+  try{ const r = LA.demo ? {ok:true} : await LA.api(accion, {...datos, _sinReintento:true});
+    if(r && r.error) return LA.toast("⚠️ " + r.error);
+    LA.toast(ok); hoForm = ""; HO = null; render(); }
+  catch(e){ if(e === "clave") return LA.salir(LA.ERR.clave); LA.toast("⚠️ " + (LA.ERR[e] || (e && e.msg) || "No se pudo guardar")); }
+}
+let hoAnularT = {};
+$("#s-horas").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.hp){ hoPer = b.dataset.hp; if(hoPer !== "r") HO = null; render(); return; }
+  if(b.id === "hoOk"){ const d = $("#hoD").value, h = $("#hoH").value; if(!d || !h || d > h) return LA.toast("Elegí Desde y Hasta"); hoRango = [d, h]; HO = null; render(); return; }
+  if(b.id === "hoAct" || b.id === "hoReint"){ HO = null; hoErr = null; render(); return; }
+  if(b.dataset.ver != null){ hoVer = hoVer === b.dataset.ver ? "" : b.dataset.ver; render(); return; }
+  if(b.dataset.form){ hoForm = hoForm === b.dataset.form ? "" : b.dataset.form; render(); return; }
+  if(b.dataset.sueldo){ hoForm = hoForm === "sueldo:" + b.dataset.sueldo ? "" : "sueldo:" + b.dataset.sueldo; render(); setTimeout(() => { const m = $("#hsM"); if(m) m.select(); }, 30); return; }
+  if(b.dataset.anular){ const id = b.dataset.anular;
+    if(!hoAnularT[id] || Date.now() - hoAnularT[id] > 4000){ hoAnularT[id] = Date.now(); b.textContent = "¿Seguro? Tocá de nuevo"; return; }
+    return hoEscribir("fich-corregir", {op:"anular", id}, "Fichada anulada"); }
+  if(b.dataset.ausbaja){ const id = b.dataset.ausbaja;
+    if(!hoAnularT[id] || Date.now() - hoAnularT[id] > 4000){ hoAnularT[id] = Date.now(); b.textContent = "¿Seguro?"; return; }
+    return hoEscribir("fich-ausencia", {op:"baja", id}, "Ausencia borrada"); }
+  if(b.id === "hfOk"){ const h = $("#hfH").value; if(!h) return LA.toast("Poné la hora");
+    return hoEscribir("fich-corregir", {op:"alta", persona:$("#hfP").value, sucursal:$("#hfS").value, mov:$("#hfM").value, fecha:$("#hfF").value, hora:h, nota:$("#hfN").value.trim()}, "Fichada agregada"); }
+  if(b.id === "haOk"){ const d = $("#haD").value, h = $("#haH").value || d; if(!d) return LA.toast("Poné desde cuándo"); if(h < d) return LA.toast("Hasta tiene que ser después de Desde");
+    const t = $("#haT").value;
+    return hoEscribir("fich-ausencia", {op:"alta", persona:$("#haP").value, tipo:t, desde:d, hasta:h, dias:$("#haDias").value.trim(), nota:t === "V" ? $("#haN").value.trim() : ""}, "Ausencia guardada"); }
+  if(b.id === "hsOk"){ const m = +String($("#hsM").value).replace(/\D/g, ""); if(!(m > 0)) return LA.toast("Poné el monto");
+    return hoEscribir("fich-ajuste", {persona:b.dataset.p, monto:m, nota:$("#hsN").value.trim()}, `Descontado ${money(m)} del saldo de ${b.dataset.p}`); }
+});
+$("#s-horas").addEventListener("change", e => { if(e.target.id === "haT"){ const n = $("#haN"); if(n){ n.disabled = e.target.value === "E"; if(n.disabled) n.value = ""; } } });
+function hoDemo(desde, hasta){
+  const ts = (d, h, m) => new Date(d + "T" + pad(h) + ":" + pad(m) + ":00-03:00").getTime(), hoy = ymd(new Date());
+  const fich = [
+    {id:"FI-1", persona:"Ana", sucursal:"FALCON", mov:"entra", tipo:"normal", ts:ts(hoy,9,2)}, {id:"FI-2", persona:"Ana", sucursal:"FALCON", mov:"sale", tipo:"normal", ts:ts(hoy,13,5)},
+    {id:"FI-3", persona:"Bruno", sucursal:"MORENO", mov:"entra", tipo:"hora PC", ts:ts(hoy,8,58)}, {id:"FI-4", persona:"Caro", sucursal:"NACION", mov:"entra", tipo:"normal", ts:ts(hoy,9,0)},
+    {id:"FI-5", persona:"Caro", sucursal:"NACION", mov:"sale", tipo:"traslado", ts:ts(hoy,11,30), nota:"Pasó a Somisa"}, {id:"FI-6", persona:"Caro", sucursal:"SOMISA", mov:"entra", tipo:"normal", ts:ts(hoy,11,30)},
+    {id:"FI-7", persona:"Ana", sucursal:"FALCON", mov:"sale", tipo:"declarada", ts:ts(desde,20,30), nota:""}, {id:"FI-8", persona:"Bruno", sucursal:"MORENO", mov:"sale", tipo:"automatica", ts:ts(desde,20,10), anulada:true, por:"Encargado"}].sort((a,b) => b.ts - a.ts);
+  const P = (n, h, d, t, x) => ({persona:n, activo:true, horasDia:x.hd || 0, horas:h, diasTrabajados:d, turnos:t, sinSalida:x.ss || 0, automaticas:x.au || 0, declaradas:x.de || 0, horaPC:x.pc || 0, corregidas:0, largos:0, enFeriado:0, V:{dias:x.v || 0, horas:(x.v || 0) * (x.hd || 0)}, E:{dias:0, horas:0}, sinJornada:!x.hd && !!x.v});
+  return {desde, hasta, generado:Date.now(),
+    horas:{personas:[P("Ana", 61.5, 9, 16, {hd:8, de:1}), P("Bruno", 72.25, 10, 10, {pc:1, ss:1, au:1}), P("Caro", 40, 6, 9, {hd:6.5, v:3})],
+      ausencias:[{id:"A-1", persona:"Caro", desde, hasta:desde, tipo:"V", dias:3, nota:"Viaje"}], feriados:[["2026-12-08","Inmaculada Concepción","Feriado"],["2026-12-25","Navidad","Feriado"],["2026-12-07","Día no laborable (turístico)","No laborable"]]},
+    lista:{total:fich.length, fichadas:fich},
+    equipo:{pct:30, kiosco:10, tope:50000, personas:[{persona:"Ana", compras:4, total:23800, desc:9100, aCuenta:12400, cobro:{Bruno:3, Ana:1}, autocobro:1, saldo:12400, sobreTope:false},
+      {persona:"Bruno", compras:1, total:5400, desc:2300, aCuenta:0, cobro:{Caro:1}, autocobro:0, saldo:0, sobreTope:false}]}};
 }
 /* =====================================================================
    v2.17 · 📚 LISTAS — presupuestos de listas escolares (script v3.63, accion=listas). Encargado y compras. Sin costos.
