@@ -647,6 +647,8 @@ button.avatar{border:0;padding:0;background:none;cursor:pointer;border-radius:50
 .rl-num input{width:84px;font:900 26px var(--sans);text-align:center;border:3px solid #3b1d10;border-radius:10px;background:#fff;color:#3b1d10;padding:4px}
 .rl-num kbd,.rl-btn kbd{background:#fff;color:#3b1d10;border-color:#3b1d10}
 .rl-msg{font-weight:800;color:#c8102e;min-height:1.4em;flex:1}
+.rl-elige{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;background:#ffd84d;border:3px solid #3b1d10;border-radius:12px;padding:10px 12px}
+.rl-elige .link{color:#3b1d10;font-weight:700}
 .rl-btn{border:3px solid #3b1d10;border-radius:999px;background:#ffd84d;color:#3b1d10;font-weight:900;padding:10px 20px;cursor:pointer;box-shadow:3px 3px 0 #3b1d10;font-size:15px}
 .sale-lista{display:grid;gap:8px;margin:12px 0}
 .sale-fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px}
@@ -1342,6 +1344,7 @@ button.avatar{border:0;padding:0;background:none;cursor:pointer;border-radius:50
     <p class="rl-aviso" id="rlAviso" hidden>Para abrir la caja tiene que haber alguien adentro: fichá tu entrada.</p>
     <p class="rl-ayuda">Tocá tu tarjeta (o escribí su número y Enter) al <b>entrar</b> y al <b>salir</b>. Las rojas están adentro.</p>
     <div class="rl-rack" id="rlRack"></div>
+    <div class="rl-elige" id="rlElige" hidden><b id="rlEligeTxt"></b><button class="rl-btn" id="rlEligeSale" type="button" data-e="sale">🚪 Me voy ahora</button><button class="rl-btn" type="button" data-e="corte">🔁 Vuelvo del corte</button><button class="link" type="button" data-e="no">Cancelar</button></div>
     <div class="rl-pie"><label class="rl-num">N.º <input id="rlNum" inputmode="numeric" autocomplete="off" maxlength="2"> <kbd>Enter</kbd></label><span class="rl-msg" id="rlMsg" aria-live="polite"></span><button class="rl-btn" id="rlListo" type="button">Listo <kbd>Esc</kbd></button></div>
   </div>
 </div>
@@ -1385,7 +1388,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 /* =====================================================================
    1. CONFIGURACIÓN — lo único que se toca seguido
    ===================================================================== */
-const VERSION = "2026-12-03 v3.86";   // v3.86: 🕰️ después de fichar, la tarjeta no acepta otro cambio por 2 min (toques por error) · 👥 si alguien del equipo también está en Clientes, va como equipo · v3.85: 🕰️ reloj fichador (tarjetas; para abrir el turno tiene que haber alguien adentro; al cerrar la caja, Sale ahora / Se queda; "¿Seguís ahí?" cada 10 min; salida de ayer sin fichar) · 👥 cuenta del equipo (30 % en todo menos SUBE, resmas al costo × 1,3, cualquier medio, a cuenta con tope y PIN; al final del listado y sin saldo a la vista; "Mi cuenta" en la tarjeta del cajero) · 🏷️ Etiquetas fija y ⚙️ Ajustes adentro de Herramientas · necesita script v3.66 + fichaje.gs v1.1 · v3.84: 🏷️ etiquetas con el diseño nuevo, desde comun/etiquetas.js v1.1 (el mismo archivo que el panel; se borró la copia de la caja): unidad con "c/u" al lado del precio · promo con borde zigzag, "3 x $1.200" y franja "$400 c/u · Suelta $500" · v3.83: 📥 Llegó un pedido (primer paso de una lista: nombre y teléfono, queda en "Por presupuestar" por orden de llegada; cuenta en el panel desde ahí) · v3.82: 🧾 nota de pedido con código corto grande al pie de cada hoja (últimas 4 del N°: se abrocha hacia adentro y el pie doblado queda a la vista; F3 lo encuentra) · 🖼️ imagen con datos muestra las aclaraciones (Nota) para quien controla · "Actualizar precios" con doble confirmación y lista de lo que cambia (ej. ALE paquete → unidad) · v3.81: 📲 D en dos pasos: primero el texto (Abrir en WhatsApp lo escribe en el chat), después 🖼️ Copiar imagen (antes la imagen ocupaba el portapapeles y no se podía copiar el texto) · v3.80: 📚 listas H4 (con script v3.62) · 📲 WhatsApp desde el presupuesto: las respuestas rápidas con nombre y montos, abre WhatsApp Web en la misma pestaña y anota quién avisó · 📋 Para avisar hoy · 🚚 Envío programado (dirección) · 📝 Presupuestos se ven distintos de la venta: azul y hoja cuadriculada · v3.79: 🧾 ticket, presupuesto, nota de pedido y total a preparar ya no fuerzan A4 (usan el papel de la impresora: en hoja Carta se cortaba el pie) y los renglones no se parten entre hojas · v3.78: 📚 listas H3b (con script v3.61) · 📦 Armado: marcar lo que falta (⏳ después · 🔁 reemplazo · ➖ se saca) → al retirar se cobra lo entregado, lo que falta va a 📝 Faltantes y lo "después" queda como presupuesto pendiente · 📦 Total a preparar (todas las listas señadas) · 🖼️ imagen más simple: se copia sola al abrir, ✕ chiquita, sin descargar ni compartir · v3.77: presupuestos más prolijos: botones en 2 filas de 3, ícono y texto en una línea · 🖼️ Imagen única con "👤 Con sus datos / 👪 Para compartir" adentro (sin PDF) · 💬 WhatsApp oculto · ❌ No aceptó más liviano · tabla de productos con 5 columnas (ya no se corta el subtotal) · v3.76: 🟠 envío confirmado: el modo "sin confirmar" ya no queda pegado (dura 15 min y vuelve a probar), no salta por un bache (3 fallas en 2+ min) y lo mandado sin confirmar se vuelve a mandar confirmado (la planilla no duplica) · v3.75: 💵 redondeo a $ 50 hacia abajo (a favor del cliente) solo en efectivo con descuento, automático, se suma al descuento · v3.74: 📚 listas H3a · 📥 Traer presupuesto desde Venta (F3: busca por nombre, teléfono o N°, trae todas las listas del cliente − seña) · 📝 Venta → presupuesto (nuevo o sumar a uno pendiente) · 👪 Para compartir (sin nombre ni teléfono, precio de una lista, "¿Querés la tuya?") · logo y contacto arriba y al pie · al volver a Presupuestos arranca uno nuevo con "↩ Seguir" · limpieza: fuera la libreta vieja de faltantes (📝 de Etiquetas vuelve a la ventanita) · v3.73: arreglo · el presupuesto queda "vendido" recién al COBRAR (antes, al pasarlo a la venta: si no se cobraba, desaparecía) · v3.72: dos medios con descuento PROPORCIONAL (cada parte con el % de su medio) · v3.71: la seña se ve aparte en ticket, comprobante A4, WhatsApp y carrito ("Seña ya pagada el … · medio", "Total a pagar hoy") · v3.70: presupuesto → un solo "Pasar a la venta"; el % de la lista se aplica según el medio que se elige al cobrar (lo agregado usa las reglas de la caja) · v3.69: dos medios más claro (botón "Dividir en dos medios", el recuadro reemplaza la grilla: Confirmar siempre a la vista, aviso del descuento menor) · v3.68: presupuestos − / + con el mouse · "No aceptó" se puede deshacer · nota de pedido con ✔ está / ✖ falta, Armó/Controló con nombre y fecha de impresión (REIMPRESIÓN) · v3.67: 💳 pago en dos medios (＋ o "Dos medios" al cobrar; descuento = el menor de los dos; sin cta. cte.) · v3.66: 💰 seña (se cobra como venta, congela precios) · retira en · estados (Señado, Entregado, No aceptó) · 🧾 nota de pedido con 🎨 · 🔗 pasar todas las listas del cliente con − seña · v3.65: 🏫 escuelas oficiales (hoja Escuelas: se elige por número o nombre y queda escrita igual siempre) · 👤 clientes de listas (por teléfono o nombre completa los datos) · v3.64: botón 💾 Guardar al lado de ＋ Nuevo (manda ya a la planilla) · v3.63: también pide teléfono (7+ números) · v3.62: no se puede pasar a otro presupuesto (＋ Nuevo, ＋ Otra lista, abrir otro) si el actual tiene productos y le falta el nombre · v3.61: sala ↔ sección (Sala de 3 = 1ª, 4 = 2ª, 5 = 3ª): ayuda bajo el campo y la plantilla se encuentra escribiendo cualquiera de las dos · v3.60: 📝 presupuestos en la planilla (se buscan desde cualquier sucursal) · teléfono, escuela, sala, ×listas iguales, ＋ otra lista · 📚 plantillas por escuela + sala · v3.59: 🔫 el lector se reconoce aunque no mande Enter o sea más lento · 8 a 14 números en la búsqueda + Enter = código (solo exacto) · v3.58: 🔫 lector de códigos: un escaneo en un campo de números (precio, cantidad, paga con, montos) no se toma y el código va a la búsqueda · un código escaneado agrega solo el producto EXACTO; si no está cargado se avisa SOLO a Roman (sin que el cajero escriba nada) · números de 10+ cifras se rechazan · v3.57: Falcon: 🖨 Ticket también de las ventas de la otra PC (con descuento y combos si el script es v3.54) · v3.56: la anulación manda quién y cuándo anuló (control del panel, necesita script con S2; sin cambios en pantalla) · v3.55: 🔒 consultas a la planilla por POST: la clave y el PIN ya no van en la dirección (necesita script v3.51) · v3.54: 📝 Faltantes abre la libreta de la sucursal en otra pestaña (faltantes.html?suc=, necesita script v3.49) · v3.53: QR de reseñas de Google en el ticket de las 4 sucursales · v3.52: 💳 cobrando más claro (velo sobre la búsqueda, color del medio, aviso si escribe o escanea) · ticket A4 con "Ahorraste" y datos de sucursales · cierre anterior: primero se ve, después se imprime · billetes: solo cantidades enteras · v3.51: 📝 faltantes como hoja de libreta + remito "En camino" al costado · v3.50: 📝 faltantes sin cantidad obligatoria, buscador del catálogo, "🚚 En camino" aparte · Catálogo → 🏷️ Etiquetas ·   // v3.49: 📋 de lista: los que vienen en pack muestran ENTERO y SUELTO (el cajero elige) · v3.48: 📋 productos que no están en el catálogo, con precio de las listas de proveedores
+const VERSION = "2026-12-04 v3.88";   // v3.88: 🔀 cambio de sucursal: al fichar la entrada acá, el turno de la otra sucursal se cierra solo (fichaje.gs v1.3) · "¿Quién se va?" se actualiza antes de preguntar · v3.87: 👥 kiosco como mucho 10 % para el equipo · 🕰️ horario cortado: adentro hace más de 4 h → "Me voy ahora" o "Vuelvo del corte" (pide la hora del mediodía y ficha la entrada); adentro desde ayer → igual · v3.86: 🕰️ después de fichar, la tarjeta no acepta otro cambio por 2 min (toques por error) · 👥 si alguien del equipo también está en Clientes, va como equipo · v3.85: 🕰️ reloj fichador (tarjetas; para abrir el turno tiene que haber alguien adentro; al cerrar la caja, Sale ahora / Se queda; "¿Seguís ahí?" cada 10 min; salida de ayer sin fichar) · 👥 cuenta del equipo (30 % en todo menos SUBE, resmas al costo × 1,3, cualquier medio, a cuenta con tope y PIN; al final del listado y sin saldo a la vista; "Mi cuenta" en la tarjeta del cajero) · 🏷️ Etiquetas fija y ⚙️ Ajustes adentro de Herramientas · necesita script v3.66 + fichaje.gs v1.1 · v3.84: 🏷️ etiquetas con el diseño nuevo, desde comun/etiquetas.js v1.1 (el mismo archivo que el panel; se borró la copia de la caja): unidad con "c/u" al lado del precio · promo con borde zigzag, "3 x $1.200" y franja "$400 c/u · Suelta $500" · v3.83: 📥 Llegó un pedido (primer paso de una lista: nombre y teléfono, queda en "Por presupuestar" por orden de llegada; cuenta en el panel desde ahí) · v3.82: 🧾 nota de pedido con código corto grande al pie de cada hoja (últimas 4 del N°: se abrocha hacia adentro y el pie doblado queda a la vista; F3 lo encuentra) · 🖼️ imagen con datos muestra las aclaraciones (Nota) para quien controla · "Actualizar precios" con doble confirmación y lista de lo que cambia (ej. ALE paquete → unidad) · v3.81: 📲 D en dos pasos: primero el texto (Abrir en WhatsApp lo escribe en el chat), después 🖼️ Copiar imagen (antes la imagen ocupaba el portapapeles y no se podía copiar el texto) · v3.80: 📚 listas H4 (con script v3.62) · 📲 WhatsApp desde el presupuesto: las respuestas rápidas con nombre y montos, abre WhatsApp Web en la misma pestaña y anota quién avisó · 📋 Para avisar hoy · 🚚 Envío programado (dirección) · 📝 Presupuestos se ven distintos de la venta: azul y hoja cuadriculada · v3.79: 🧾 ticket, presupuesto, nota de pedido y total a preparar ya no fuerzan A4 (usan el papel de la impresora: en hoja Carta se cortaba el pie) y los renglones no se parten entre hojas · v3.78: 📚 listas H3b (con script v3.61) · 📦 Armado: marcar lo que falta (⏳ después · 🔁 reemplazo · ➖ se saca) → al retirar se cobra lo entregado, lo que falta va a 📝 Faltantes y lo "después" queda como presupuesto pendiente · 📦 Total a preparar (todas las listas señadas) · 🖼️ imagen más simple: se copia sola al abrir, ✕ chiquita, sin descargar ni compartir · v3.77: presupuestos más prolijos: botones en 2 filas de 3, ícono y texto en una línea · 🖼️ Imagen única con "👤 Con sus datos / 👪 Para compartir" adentro (sin PDF) · 💬 WhatsApp oculto · ❌ No aceptó más liviano · tabla de productos con 5 columnas (ya no se corta el subtotal) · v3.76: 🟠 envío confirmado: el modo "sin confirmar" ya no queda pegado (dura 15 min y vuelve a probar), no salta por un bache (3 fallas en 2+ min) y lo mandado sin confirmar se vuelve a mandar confirmado (la planilla no duplica) · v3.75: 💵 redondeo a $ 50 hacia abajo (a favor del cliente) solo en efectivo con descuento, automático, se suma al descuento · v3.74: 📚 listas H3a · 📥 Traer presupuesto desde Venta (F3: busca por nombre, teléfono o N°, trae todas las listas del cliente − seña) · 📝 Venta → presupuesto (nuevo o sumar a uno pendiente) · 👪 Para compartir (sin nombre ni teléfono, precio de una lista, "¿Querés la tuya?") · logo y contacto arriba y al pie · al volver a Presupuestos arranca uno nuevo con "↩ Seguir" · limpieza: fuera la libreta vieja de faltantes (📝 de Etiquetas vuelve a la ventanita) · v3.73: arreglo · el presupuesto queda "vendido" recién al COBRAR (antes, al pasarlo a la venta: si no se cobraba, desaparecía) · v3.72: dos medios con descuento PROPORCIONAL (cada parte con el % de su medio) · v3.71: la seña se ve aparte en ticket, comprobante A4, WhatsApp y carrito ("Seña ya pagada el … · medio", "Total a pagar hoy") · v3.70: presupuesto → un solo "Pasar a la venta"; el % de la lista se aplica según el medio que se elige al cobrar (lo agregado usa las reglas de la caja) · v3.69: dos medios más claro (botón "Dividir en dos medios", el recuadro reemplaza la grilla: Confirmar siempre a la vista, aviso del descuento menor) · v3.68: presupuestos − / + con el mouse · "No aceptó" se puede deshacer · nota de pedido con ✔ está / ✖ falta, Armó/Controló con nombre y fecha de impresión (REIMPRESIÓN) · v3.67: 💳 pago en dos medios (＋ o "Dos medios" al cobrar; descuento = el menor de los dos; sin cta. cte.) · v3.66: 💰 seña (se cobra como venta, congela precios) · retira en · estados (Señado, Entregado, No aceptó) · 🧾 nota de pedido con 🎨 · 🔗 pasar todas las listas del cliente con − seña · v3.65: 🏫 escuelas oficiales (hoja Escuelas: se elige por número o nombre y queda escrita igual siempre) · 👤 clientes de listas (por teléfono o nombre completa los datos) · v3.64: botón 💾 Guardar al lado de ＋ Nuevo (manda ya a la planilla) · v3.63: también pide teléfono (7+ números) · v3.62: no se puede pasar a otro presupuesto (＋ Nuevo, ＋ Otra lista, abrir otro) si el actual tiene productos y le falta el nombre · v3.61: sala ↔ sección (Sala de 3 = 1ª, 4 = 2ª, 5 = 3ª): ayuda bajo el campo y la plantilla se encuentra escribiendo cualquiera de las dos · v3.60: 📝 presupuestos en la planilla (se buscan desde cualquier sucursal) · teléfono, escuela, sala, ×listas iguales, ＋ otra lista · 📚 plantillas por escuela + sala · v3.59: 🔫 el lector se reconoce aunque no mande Enter o sea más lento · 8 a 14 números en la búsqueda + Enter = código (solo exacto) · v3.58: 🔫 lector de códigos: un escaneo en un campo de números (precio, cantidad, paga con, montos) no se toma y el código va a la búsqueda · un código escaneado agrega solo el producto EXACTO; si no está cargado se avisa SOLO a Roman (sin que el cajero escriba nada) · números de 10+ cifras se rechazan · v3.57: Falcon: 🖨 Ticket también de las ventas de la otra PC (con descuento y combos si el script es v3.54) · v3.56: la anulación manda quién y cuándo anuló (control del panel, necesita script con S2; sin cambios en pantalla) · v3.55: 🔒 consultas a la planilla por POST: la clave y el PIN ya no van en la dirección (necesita script v3.51) · v3.54: 📝 Faltantes abre la libreta de la sucursal en otra pestaña (faltantes.html?suc=, necesita script v3.49) · v3.53: QR de reseñas de Google en el ticket de las 4 sucursales · v3.52: 💳 cobrando más claro (velo sobre la búsqueda, color del medio, aviso si escribe o escanea) · ticket A4 con "Ahorraste" y datos de sucursales · cierre anterior: primero se ve, después se imprime · billetes: solo cantidades enteras · v3.51: 📝 faltantes como hoja de libreta + remito "En camino" al costado · v3.50: 📝 faltantes sin cantidad obligatoria, buscador del catálogo, "🚚 En camino" aparte · Catálogo → 🏷️ Etiquetas ·   // v3.49: 📋 de lista: los que vienen en pack muestran ENTERO y SUELTO (el cajero elige) · v3.48: 📋 productos que no están en el catálogo, con precio de las listas de proveedores
 const NEGOCIO = "Lita & Añaños";
 /* PRUEBA: caja-rapida.html?prueba → sucursal PRUEBA para que el encargado pruebe versiones nuevas sin pisar a nadie.
    Usa el catálogo y la conexión reales, guarda aparte en esta PC y lo que manda a la planilla queda marcado PRUEBA
@@ -4883,7 +4886,7 @@ function abrirReloj(modo){
   cargarAbiertas();
 }
 function cerrarReloj(){
-  $("#reloj").hidden = true; rlPide = null;
+  $("#reloj").hidden = true; rlPide = null; cerrarElige();
   if(!$("#apertura").hidden){ renderApertura(); setTimeout(() => ($("#aEmp button[aria-pressed=true]") ? $("#bAbrir") : $("#aEmp button") || $("#aReloj")).focus(), 30); }
   else if(turnoAbierto()) focusQ();
   setTimeout(revisarAyer, 200);
@@ -4897,7 +4900,7 @@ function renderReloj(){
   $("#rlRack").innerHTML = empleados().map((e, i) => { const k = kP(e.nombre), a = ad[k], o = !a && otras[k];
     return `<button class="rl-card${a ? " in" : ""}${o ? " otra" : ""}${rlPide === k ? " pide" : ""}" data-n="${esc(e.nombre)}" type="button" aria-pressed="${!!a}">`
       + `<span class="n">${i + 1}</span><span class="av56">${avatarDe(e.nombre)}</span><b>${esc(e.nombre)}</b>`
-      + `<small>${a ? (a.desde < inicioHoy() ? "adentro desde ayer" : "entró " + hm(new Date(a.desde))) : o ? "figura en " + esc(SUC_LBL(o)) : "afuera"}</small>`
+      + `<small>${a ? (a.desde < inicioHoy() ? "adentro desde ayer" : "entró " + hm(new Date(a.desde))) : o ? "está en " + esc(SUC_LBL(o)) : "afuera"}</small>`
       + `${rlSello && rlSello.k === k ? `<span class="rl-sello">${rlSello.t}</span>` : ""}</button>`; }).join("");
   if(!$("#reloj").hidden && !$("#reloj").contains(document.activeElement)) $("#rlNum").focus();   // el cursor no se pierde al redibujar
 }
@@ -4913,15 +4916,45 @@ function tocarTarjeta(nombre){
   if(!a){
     const o = (fich.otras || []).find(x => kP(x.persona) === k);
     rlPide = null; fichar(nombre, "entra"); sello(k, "ENTRÓ " + h);
-    $("#rlMsg").textContent = `¡Hola, ${nombre}! Entrada ${h}` + (o ? ` · figuraba adentro en ${SUC_LBL(o.sucursal)}: avisale al encargado` : "");
+    if(o) fich.otras = fich.otras.filter(x => kP(x.persona) !== k);                          // v3.88: 🔀 la planilla cierra solo el turno de allá (traslado)
+    $("#rlMsg").textContent = `¡Hola, ${nombre}! Entrada ${h}` + (o ? ` · venís de ${SUC_LBL(o.sucursal)}: tu turno allá se cerró a esta hora` : "");
     if(rlModo === "porton" && !$("#apertura").hidden){ aEmp = nombre; setTimeout(() => { if(!$("#reloj").hidden) cerrarReloj(); }, 1200); }
     return;
   }
+  const desde = fich.adentro[k].desde;
+  if(desde < inicioHoy()){ rlPide = null; preguntarSalida(nombre, desde, "ayer"); return; }       // v3.87: quedó adentro de otro día → hora de esa salida + entrada ahora
+  if(Date.now() - desde >= RL_CORTE){ rlPide = null; elegirSalida(nombre, desde); return; }       // v3.87: horario cortado: ¿se va o vuelve del corte?
   if(rlPide !== k || Date.now() - rlPideT > 4000){                // la salida se confirma: un toque de más no te saca
     rlPide = k; rlPideT = Date.now(); $("#rlMsg").textContent = `¿${nombre} se va? Tocá de nuevo (o Enter) para fichar la salida.`; renderReloj(); return; }
   rlPide = null; fichar(nombre, "sale"); sello(k, "SALIÓ " + h);
   $("#rlMsg").textContent = `¡Chau, ${nombre}! Salida ${h}`;
   if(cfg.turno && kP(cfg.turno.cajero) === k) toast(`${nombre}: fichaste la salida. Si sigue atendiendo otra persona, tocá "Cambiar cajero"`, 6000);
+}
+/* v3.87 · horario cortado: si alguien está adentro hace más de 4 h y toca su tarjeta, elige "Me voy ahora" o "Vuelvo del corte"
+   (se olvidó de fichar al mediodía: se pide la hora aproximada de esa salida y queda fichada la entrada de ahora) */
+const RL_CORTE = 4 * 3600000;
+let rlElige = null;
+function elegirSalida(nombre, desde){
+  rlElige = nombre;
+  $("#rlEligeTxt").textContent = `${nombre}: entraste a las ${hm(new Date(desde))}.`;
+  $("#rlElige").hidden = false; $("#rlMsg").textContent = ""; setTimeout(() => $("#rlEligeSale").focus(), 30);
+}
+function cerrarElige(){ rlElige = null; $("#rlElige").hidden = true; }
+$("#rlElige").addEventListener("click", e => { const b = e.target.closest("button[data-e]"); if(!b || !rlElige) return;
+  const n = rlElige, k = kP(n), desde = (fich.adentro[k] || {}).desde; cerrarElige();
+  if(b.dataset.e === "no"){ $("#rlMsg").textContent = ""; $("#rlNum").focus(); return; }
+  if(b.dataset.e === "sale"){ fichar(n, "sale"); sello(k, "SALIÓ " + hm(new Date())); $("#rlMsg").textContent = `¡Chau, ${n}! Salida ${hm(new Date())}`;
+    if(cfg.turno && kP(cfg.turno.cajero) === k) toast(`${n}: fichaste la salida. Si sigue atendiendo otra persona, tocá "Cambiar cajero"`, 6000); return; }
+  if(desde) preguntarSalida(n, desde, "corte");
+});
+/* salida que no se fichó (de ayer o del mediodía) + la entrada de ahora */
+function preguntarSalida(nombre, desde, modo){
+  const d = new Date(desde);
+  ayP = {persona:nombre, desde, modo, salteado:(ayP && ayP.salteado) || {}};
+  $("#ayTit").textContent = modo === "corte" ? `🔁 ¿A qué hora te fuiste al mediodía, ${nombre}?` : `🕰️ ¿A qué hora te fuiste, ${nombre}?`;
+  $("#ayTxt").textContent = (modo === "corte" ? `Entraste a las ${hm(d)} y no fichaste la salida del corte.` : `Entraste el ${fechaAR(ymd(d))} a las ${hm(d)} y no fichaste la salida.`)
+    + " Poné la hora aproximada: la entrada de ahora queda fichada.";
+  $("#ayHora").value = ""; $("#ayErr").hidden = true; $("#ayDespues").textContent = "Cancelar"; $("#ayerOv").hidden = false; setTimeout(() => $("#ayHora").focus(), 30);
 }
 $("#bReloj").onclick = () => abrirReloj("turno");
 $("#aReloj").onclick = () => abrirReloj("porton");
@@ -4930,9 +4963,9 @@ $("#rlRack").addEventListener("click", e => { const b = e.target.closest(".rl-ca
 document.addEventListener("keydown", e => {   // en captura: anda aunque el cursor haya quedado afuera (al redibujar las tarjetas)
   if($("#reloj").hidden || !$("#ayerOv").hidden) return;
   e.stopPropagation();
-  if(e.key === "Escape"){ e.preventDefault(); cerrarReloj(); return; }
+  if(e.key === "Escape"){ e.preventDefault(); if(rlElige){ cerrarElige(); $("#rlNum").focus(); return; } cerrarReloj(); return; }
   if(/^\d$/.test(e.key) && e.target.id !== "rlNum"){ e.preventDefault(); const n = $("#rlNum"); n.value = (n.value + e.key).slice(-2); n.focus(); return; }
-  if(e.key === "Enter" && e.target.id !== "rlNum"){ if(e.target.closest && e.target.closest(".rl-card, #rlListo")) return; e.preventDefault(); $("#rlNum").focus(); }
+  if(e.key === "Enter" && e.target.id !== "rlNum"){ if(e.target.closest && e.target.closest(".rl-card, #rlListo, #rlElige")) return; e.preventDefault(); $("#rlNum").focus(); }
   if(e.key === "Enter" && (e.target.id === "rlNum" || document.activeElement === $("#rlNum"))){
     e.preventDefault(); const v = $("#rlNum").value.trim(); $("#rlNum").value = "";
     if(!v){ if(rlPide){ const p = empleados().find(x => kP(x.nombre) === rlPide); if(p) tocarTarjeta(p.nombre); } return; }
@@ -4956,7 +4989,7 @@ function revisarAyer(){
   const x = adentro().find(a => a.desde < inicioHoy() && !fich.quedan[kP(a.persona)] && !(ayP && ayP.salteado && ayP.salteado[kP(a.persona)]));
   if(!x) return;
   const d = new Date(x.desde), c = cierres.filter(c => c.sucursal === sucF() && c.hasta && ymd(new Date(c.hasta)) === ymd(d)).pop();
-  ayP = {...x, salteado:(ayP && ayP.salteado) || {}};
+  ayP = {...x, modo:"apertura", salteado:(ayP && ayP.salteado) || {}};
   $("#ayTit").textContent = `🕰️ ¿A qué hora se fue ${x.persona}?`;
   $("#ayTxt").textContent = `Entró el ${fechaAR(ymd(d))} a las ${hm(d)} y no fichó la salida. Poné la hora aproximada de ese día.`;
   $("#ayHora").value = c ? hm(new Date(c.hasta)) : ""; $("#ayErr").hidden = true; $("#ayerOv").hidden = false; setTimeout(() => $("#ayHora").focus(), 30);
@@ -4966,16 +4999,24 @@ $("#ayOk").onclick = () => {
   if(!m || !ayP) return err("Poné la hora (por ejemplo 20:30).");
   const d = new Date(ayP.desde); d.setHours(+m[1], +m[2], 0, 0);
   if(d.getTime() <= ayP.desde) return err(`Tiene que ser después de las ${hm(new Date(ayP.desde))}.`);
-  fichar(ayP.persona, "sale", "declarada", d.getTime()); $("#ayerOv").hidden = true; toast(`🕰️ Salida de ${ayP.persona} guardada (${hm(d)})`);
+  if(d.getTime() >= Date.now()) return err("Esa hora todavía no pasó.");
+  fichar(ayP.persona, "sale", "declarada", d.getTime()); $("#ayerOv").hidden = true; $("#ayDespues").textContent = "Más tarde";
+  if(ayP.modo === "corte" || ayP.modo === "ayer"){                         // v3.87: tocó su tarjeta al volver → entrada de ahora
+    const n = ayP.persona; ayP = {salteado:ayP.salteado}; fichar(n, "entra"); sello(kP(n), "ENTRÓ " + hm(new Date()));
+    $("#rlMsg").textContent = `¡Hola, ${n}! Salida ${hm(d)} guardada y entrada ${hm(new Date())}`; $("#rlNum").focus(); return; }
+  toast(`🕰️ Salida de ${ayP.persona} guardada (${hm(d)})`);
   if(!$("#apertura").hidden) renderApertura();
   setTimeout(revisarAyer, 200);
 };
-$("#ayDespues").onclick = () => { if(ayP) ayP.salteado[kP(ayP.persona)] = 1; $("#ayerOv").hidden = true; setTimeout(revisarAyer, 200); };
+$("#ayDespues").onclick = () => { const desdeReloj = ayP && (ayP.modo === "corte" || ayP.modo === "ayer"); $("#ayDespues").textContent = "Más tarde"; $("#ayerOv").hidden = true;
+  if(desdeReloj){ ayP = {salteado:ayP.salteado}; $("#rlMsg").textContent = "No se fichó nada."; $("#rlNum").focus(); return; }
+  if(ayP) ayP.salteado[kP(ayP.persona)] = 1; setTimeout(revisarAyer, 200); };
 $("#ayerOv").addEventListener("keydown", e => { e.stopPropagation(); if(e.key === "Enter"){ e.preventDefault(); $("#ayOk").click(); } if(e.key === "Escape"){ e.preventDefault(); $("#ayDespues").click(); } });
 
 /* ---------- al cerrar la caja: Sale ahora / Se queda ---------- */
 let saleSel = {}, saleTras = null;
-function preguntarSalidas(despues){
+async function preguntarSalidas(despues){
+  if(relojActivo() && cfg.url && !DEMO) await cargarAbiertas();   // v3.88: si alguien se fue a otra sucursal, ya no aparece
   const l = relojActivo() ? adentro() : [];
   if(!l.length){ despues(); return; }
   saleSel = {}; saleTras = despues;
@@ -5034,7 +5075,8 @@ function descEquipo(){
     if(ES_SENA(l) || l.pd || ES_SUBE(l)) return a;
     const s = subt(l), lista = l.cant * l.precio;
     if(String(l.cat || "").trim().toUpperCase() === "RESMAS"){ const pe = +((e.resmas || {})[l.cod]); return a + (pe > 0 ? Math.max(0, s - l.cant * pe) : descLinea(l, pct)); }
-    return a + Math.max(0, s - lista * (1 - pct / 100));
+    const p = /kiosco/i.test(l.cat || "") ? Math.min(pct, e.kiosco != null && +e.kiosco >= 0 ? +e.kiosco : 10) : pct;   // v3.87: kiosco como mucho 10 % (margen chico; Configuración → "Empleados: kiosco %")
+    return a + Math.max(0, s - lista * (1 - p / 100));
   }, 0));
 }
 function elegirEquipoDesc(n){ const e = EQ(); if(!e) return; descCli = {tipo:"empleado", pct:+e.pct || 30, motivo:n}; descOn = true; }
