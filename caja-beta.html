@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  CAJA · DA BOX · Lita & Añaños · v3.89 (5w: caja dividida)
-  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.89/ :
+  CAJA · DA BOX · Lita & Añaños · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
+  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.90/ :
     caja.css · qrcode.js · nucleo.js · venta.js · ticket.js · barra.js · presupuestos.js · copias.js · cierre.js · conexion.js · reloj.js · arranque.js
   caja-beta.html y caja-rapida.html son el MISMO archivo: la beta prueba una carpeta nueva (ej. caja/v3.90/);
   pasarla a las sucursales = subir este mismo archivo como caja-rapida.html. Volver atrás = volver a la carpeta anterior.
@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f6c445">
 <script>/* tema antes de pintar, para que no parpadee */try{const t=localStorage.getItem("caja.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;900&display=swap">
-<link rel="stylesheet" href="caja/v3.89/caja.css">
+<link rel="stylesheet" href="caja/v3.90/caja.css">
 </head>
 <body>
 
@@ -164,18 +164,19 @@
       <div class="pr-ped" id="prPedBox" hidden><b>📥 Por presupuestar</b> <small class="note">por orden de llegada</small><ul class="pr-guard" id="prPedL"></ul></div>
     </div>
     <div class="card">
+      <div class="seg pr-tipo" id="prTipo" role="group" aria-label="Tipo de presupuesto"><button type="button" data-t="lista" aria-pressed="true">📚 Lista escolar</button><button type="button" data-t="comun" aria-pressed="false">📝 Común</button></div>   <!-- v3.90 -->
       <div class="form2">
-        <label>Cliente <input id="prCli" list="prCliL" autocomplete="off" spellcheck="false" placeholder="Ej: Laura Gómez"></label>
+        <label>Cliente <input id="prCli" list="prCliL" autocomplete="off" spellcheck="false" placeholder="Ej: Laura Gómez"><small class="pr-hint" id="prCliD" hidden></small></label>
         <label>Teléfono <input id="prTel" inputmode="tel" autocomplete="off" placeholder="Ej: 336 4123456"><small class="pr-hint" id="prCliH" hidden></small></label>
-        <label>Escuela <input id="prEsc" list="prEscL" autocomplete="off" spellcheck="false" placeholder="Ej: San José"></label>
-        <label>Sala / grado <input id="prSala" list="prSalaL" autocomplete="off" spellcheck="false" placeholder="Ej: Sala de 4"><small class="pr-hint">Sala 3 = 1ª sección · 4 = 2ª · 5 = 3ª</small></label>
+        <label class="solo-lista">Escuela <input id="prEsc" list="prEscL" autocomplete="off" spellcheck="false" placeholder="Ej: San José"></label>
+        <label class="solo-lista">Sala / grado <input id="prSala" list="prSalaL" autocomplete="off" spellcheck="false" placeholder="Ej: Sala de 4"><small class="pr-hint">Sala 3 = 1ª sección · 4 = 2ª · 5 = 3ª</small></label>
         <label>Nota <input id="prNota" autocomplete="off" placeholder="Ej: colores, retira el sábado"></label>
-        <label>Listas iguales <input id="prN" inputmode="numeric" autocomplete="off" value="1"></label>
-        <label>Retira en <select id="prRet"><option value="FALCON">Falcon</option><option value="NACION">Nación</option><option value="MORENO">Moreno</option><option value="SOMISA">Somisa</option><option value="ENVIO">🚚 Envío programado</option></select></label>
-        <label id="prDirL" hidden>Dirección de envío <input id="prDir" autocomplete="off" spellcheck="false" placeholder="Ej: Belgrano 123, barrio Centro"></label>
+        <label class="solo-lista">Listas iguales <input id="prN" inputmode="numeric" autocomplete="off" value="1"></label>
+        <label class="solo-lista">Retira en <select id="prRet"><option value="FALCON">Falcon</option><option value="NACION">Nación</option><option value="MORENO">Moreno</option><option value="SOMISA">Somisa</option><option value="ENVIO">🚚 Envío programado</option></select></label>
+        <label class="solo-lista" id="prDirL" hidden>Dirección de envío <input id="prDir" autocomplete="off" spellcheck="false" placeholder="Ej: Belgrano 123, barrio Centro"></label>
       </div>
       <datalist id="prEscL"></datalist><datalist id="prCliL"></datalist><datalist id="prSalaL"></datalist>
-      <div class="pr-aviso pr-plant" id="prPlant" hidden></div>
+      <div class="pr-aviso pr-plant solo-lista" id="prPlant" hidden></div>
       <label class="pr-vence">Válido hasta <span class="note">opcional</span> <input type="date" id="prVence"> <button class="btn sm" id="prSinFecha" hidden>Quitar</button></label>
       <div class="searchbox" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="pq" class="search" autocomplete="off" spellcheck="false" placeholder="Buscar producto o código…  (ej: 3*cuaderno)" aria-label="Buscar producto para el presupuesto"></div>
@@ -202,7 +203,7 @@
     </div>
 
     <div class="card">
-      <div class="order-h"><div class="badge y">📝</div><div><b>Presupuesto</b><small class="nev">no es venta</small><span id="prCount">Sin productos</span></div><button class="btn sm" id="prOtra" title="Otra lista para el mismo cliente">＋ Otra lista</button><button class="btn sm" id="prPlantG" type="button" title="Guardar como plantilla de esa escuela y sala" aria-label="Guardar como plantilla">📚</button><button class="btn sm" id="prGuardarB" title="Guardar en esta PC y en la planilla">💾 Guardar</button><button class="btn sm" id="prNuevo">＋ Nuevo</button></div>
+      <div class="order-h"><div class="badge y">📝</div><div><b>Presupuesto</b><small class="nev">no es venta</small><span id="prCount">Sin productos</span></div><button class="btn sm solo-lista" id="prOtra" title="Otra lista para el mismo cliente">＋ Otra lista</button><button class="btn sm solo-lista" id="prPlantG" type="button" title="Guardar como plantilla de esa escuela y sala" aria-label="Guardar como plantilla">📚</button><button class="btn sm" id="prGuardarB" title="Guardar en esta PC y en la planilla">💾 Guardar</button><button class="btn sm" id="prNuevo">＋ Nuevo</button></div>
       <div class="pr-aviso pr-seg" id="prSeguir" hidden></div>
       <div class="pr-aviso pr-est" id="prEst" hidden></div>
       <div class="pr-aviso" id="prAviso" hidden></div>
@@ -210,8 +211,8 @@
       <div class="empty" id="prEmpty">🔍 Buscá productos a la izquierda.<br><small>Se guarda en esta PC y en la planilla: lo encuentran todas las sucursales.</small></div>
       <div class="total"><span id="prTotL">Total</span><b id="prTot">$ 0</b></div>
       <div class="pr-desc">
-        <label>💵 Efectivo <span>−<input id="prDE" inputmode="decimal" autocomplete="off" placeholder="0">%</span></label><b id="prEfe">—</b>
-        <label>🏦 Transferencia <span>−<input id="prDT" inputmode="decimal" autocomplete="off" placeholder="0">%</span></label><b id="prTra">—</b>
+        <label>💵 Efectivo <span class="solo-lista">−<input id="prDE" inputmode="decimal" autocomplete="off" placeholder="0">%</span><span class="solo-comun" id="prDEc"></span></label><b id="prEfe">—</b>
+        <label>🏦 Transferencia <span class="solo-lista">−<input id="prDT" inputmode="decimal" autocomplete="off" placeholder="0">%</span><span class="solo-comun" id="prDTc"></span></label><b id="prTra">—</b>
       </div>
       <div class="pr-acc">                                                                <!-- v3.77: 2 filas de 3 -->
         <button class="btn" id="prWA" type="button" title="Mensajes de WhatsApp con el nombre y los montos (queda anotado)">📲 WhatsApp</button>
@@ -220,9 +221,9 @@
         <button class="btn" id="prWa" type="button" hidden>💬 WhatsApp</button>
       </div>
       <div class="pr-acc">
-        <button class="btn" id="prArm" type="button" hidden title="Marcar lo que falta al armar la lista">📦 Armado</button>
-        <button class="btn" id="prSena" type="button">💰 Señar</button>
-        <button class="btn" id="prNotaP" type="button">🧾 Nota de pedido</button>
+        <button class="btn solo-lista" id="prArm" type="button" hidden title="Marcar lo que falta al armar la lista">📦 Armado</button>
+        <button class="btn solo-lista" id="prSena" type="button">💰 Señar</button>
+        <button class="btn solo-lista" id="prNotaP" type="button">🧾 Nota de pedido</button>
         <button class="btn pr-no" id="prNoAc" type="button">❌ No aceptó</button>
       </div>
       <div class="pr-aviso" id="prGrp" hidden></div>
@@ -740,16 +741,16 @@
   <svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 12 L8 9 L30 1 L33 4 L11 12 Z" fill="#f6c445" stroke="#1f2a24" stroke-width="1.2"/><path d="M2 12 L8 9 L11 12 Z" fill="#e8c9a0" stroke="#1f2a24" stroke-width="1"/><path d="M2 12 L4 11 L5 12 Z" fill="#1f2a24"/><path d="M30 1 L33 4" stroke="#e46b6b" stroke-width="3"/></svg></div></div>
 
 <script src="comun/etiquetas.js?v=2"></script>   <!-- v3.84 · 🏷️ diseño y dibujo de las etiquetas (el mismo que el panel) -->
-<script src="caja/v3.89/qrcode.js"></script>
-<script src="caja/v3.89/nucleo.js"></script>
-<script src="caja/v3.89/venta.js"></script>
-<script src="caja/v3.89/ticket.js"></script>
-<script src="caja/v3.89/barra.js"></script>
-<script src="caja/v3.89/presupuestos.js"></script>
-<script src="caja/v3.89/copias.js"></script>
-<script src="caja/v3.89/cierre.js"></script>
-<script src="caja/v3.89/conexion.js"></script>
-<script src="caja/v3.89/reloj.js"></script>
-<script src="caja/v3.89/arranque.js"></script>
+<script src="caja/v3.90/qrcode.js"></script>
+<script src="caja/v3.90/nucleo.js"></script>
+<script src="caja/v3.90/venta.js"></script>
+<script src="caja/v3.90/ticket.js"></script>
+<script src="caja/v3.90/barra.js"></script>
+<script src="caja/v3.90/presupuestos.js"></script>
+<script src="caja/v3.90/copias.js"></script>
+<script src="caja/v3.90/cierre.js"></script>
+<script src="caja/v3.90/conexion.js"></script>
+<script src="caja/v3.90/reloj.js"></script>
+<script src="caja/v3.90/arranque.js"></script>
 </body>
 </html>

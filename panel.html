@@ -11,9 +11,10 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.24
+   PANEL · DA BOX                                                 v2.25
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores).
+   v2.25: 📚 Listas deja afuera los 📝 presupuestos comunes (caja v3.90: Plantilla = COMUN) y dice cuántos hay. Sin script nuevo.
    v2.24: 📝 FALTANTES adentro del panel (encargado y compras: Joa y Vivi). Se usa acá o se abre aparte con "↗ Abrir en otra ventana"
           (se pueden tener las dos). Opcional, por PC: "Abrir siempre en otra ventana" (la pestaña 📝 abre la ventana y el panel queda donde estaba).
    v2.23: ⏱ HORAS (reloj fichador · fichaje.gs v1.4): horas por persona, fichadas (anular y agregar), vacaciones y enfermedad,
@@ -505,7 +506,8 @@ async function liCargar(){
 function rListas(){
   const S = $("#s-listas");
   if(!LI || Date.now() - LI.generado > REFRESCO_MIN*60000){ if(!LI) S.innerHTML = `<div class="card empty">Cargando listas…</div>`; if(!liCargando) liCargar(); if(!LI) return; }
-  const P = (LI.presupuestos || []).filter(x => deSuc(x.suc)), hoy = ymd(new Date()), h7 = Date.now() - 7*864e5;
+  const comunes = (LI.presupuestos || []).filter(x => deSuc(x.suc) && x.plant === "COMUN").length;   // v2.25: el común no es lista
+  const P = (LI.presupuestos || []).filter(x => deSuc(x.suc) && x.plant !== "COMUN"), hoy = ymd(new Date()), h7 = Date.now() - 7*864e5;
   const et = {}; LI_ETAPAS.forEach(([k]) => et[k] = []); P.forEach(x => et[liEtapa(x)].push(x));
   const pedHoy = P.filter(x => ymd(new Date(x.creado)) === hoy).length, ped7 = P.filter(x => x.creado >= h7).length;
   const proc = ["ped","sin","esp","sen","arm"].reduce((a,k) => a + et[k].length, 0);
@@ -528,7 +530,7 @@ function rListas(){
       <div class="tile"><span>Señas cobradas</span><b>${millones(totSena)}</b><small>${senas.length} listas · ${money(totSena)}</small></div>
       <div class="tile${ctrl.length ? " alerta" : ""}"><span>Para controlar</span><b>${ctrl.length}</b><small>presupuestos sin revisar</small></div>
     </div>
-    <div class="card"><h3>Pedidos por día</h3><p class="note">Presupuestos nuevos de cada día (últimos 30)${suc!=="TODAS" ? " en "+sucNom(suc) : ", todas las sucursales"}. Cuenta desde que se carga nombre y teléfono.</p>${chartDias(porDia, v => Math.round(v), v => v + " pedido" + (v === 1 ? "" : "s"), dias30)}</div>
+    <div class="card"><h3>Pedidos por día</h3><p class="note">Presupuestos nuevos de cada día (últimos 30)${suc!=="TODAS" ? " en "+sucNom(suc) : ", todas las sucursales"}. Cuenta desde que se carga nombre y teléfono.${comunes ? ` No cuenta ${comunes} ${comunes > 1 ? "presupuestos comunes" : "presupuesto común"} (no son listas).` : ""}</p>${chartDias(porDia, v => Math.round(v), v => v + " pedido" + (v === 1 ? "" : "s"), dias30)}</div>
     <div class="g2">
       <div class="card"><h3>En qué están</h3><p class="note">Cada presupuesto en un solo lugar.</p><div class="barras li-e">${LI_ETAPAS.map(([k,l,t]) =>
         `<div class="barra" data-tip="${esc(t || l)}"><span class="lab">${l}</span><span class="pista"><i style="width:${et[k].length/maxE*100}%"></i></span><span class="val">${et[k].length}</span></div>`).join("")}</div></div>
