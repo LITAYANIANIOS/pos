@@ -11,9 +11,11 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.23
+   PANEL · DA BOX                                                 v2.24
    Para MIRAR números. Lo compartido está en comun/.
-   Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (productos).
+   Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores).
+   v2.24: 📝 FALTANTES adentro del panel (encargado y compras: Joa y Vivi). Se usa acá o se abre aparte con "↗ Abrir en otra ventana"
+          (se pueden tener las dos). Opcional, por PC: "Abrir siempre en otra ventana" (la pestaña 📝 abre la ventana y el panel queda donde estaba).
    v2.23: ⏱ HORAS (reloj fichador · fichaje.gs v1.4): horas por persona, fichadas (anular y agregar), vacaciones y enfermedad,
           compras del equipo (quién cobró, saldo vs tope) y descuento de sueldo. Encargado edita; dueño solo mira. Se carga al abrirla.
    v2.22: 🏷️ etiquetas nuevas (comun/etiquetas.js v1.1, ?v=2): la de UNIDAD con el precio separado del nombre y "c/u" al lado; la de
@@ -181,6 +183,7 @@ tr.sb-abierto td{background:var(--surface-2)}
 .pr-tanda .acc{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:10px;flex-wrap:wrap} .pr-tanda .acc .m{margin-right:auto;font-size:12px}
 .pr-t .inp-co{width:96px;text-align:right}
 .pr-prov h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#s-falt .falt-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:flex-end;margin:0 0 8px}#s-falt .falt-bar label{display:flex;gap:6px;align-items:center;cursor:pointer}#s-falt iframe.embebido{height:calc(100vh - 160px)}
 iframe.embebido{width:100%;height:calc(100vh - 120px);min-height:520px;border:0;border-radius:var(--r);background:var(--bg)}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
 .ho-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px}
@@ -293,17 +296,23 @@ function armarNav(){
   const secs = D.secciones.filter(s => SECCIONES[s]);
   if(["admin","dueno"].includes(D.rol) && !secs.includes("precios")) secs.push("precios");   // cambiar precios: la planilla vuelve a pedir la clave en cada cambio
   if(CON_COMPRAS.includes(D.rol)) secs.push("listas");                                      // v2.17: 📚 Listas (Roman y Joa)
+  if(CON_COMPRAS.includes(D.rol)) secs.push("falt");                                        // v2.24: 📝 Faltantes adentro (o en otra ventana, a elección)
   if(CON_COMPRAS.includes(D.rol)) secs.push("prov");
   if(["admin","dueno"].includes(D.rol)) secs.push("horas");                                  // v2.23: ⏱ Horas (Juani solo mira)                                        // v2.13: 📝 Faltantes se abre en otra pestaña (botón en la barra)                                  // se abren acá adentro con la misma clave (faltantes.html y proveedores.html)
   if(D.rol === "compras"){ secs.sort((a, b) => (a === "productos") - (b === "productos")); if(!tab) tab = "prov"; }   // Joa arranca en Faltantes
   if(!secs.includes(tab)) tab = secs[0];
   $("#nav").innerHTML = secs.map(s => `<button role="tab" data-s="${s}" aria-selected="${s===tab}"><i class="emo">${SECCIONES[s][0]}</i>${SECCIONES[s][1]}</button>`).join("")
-    + (CON_COMPRAS.includes(D.rol) ? `<button type="button" id="bFalt" title="Abre Faltantes en otra pestaña (con la misma clave)"><i class="emo">📝</i>Faltantes ↗</button>` : "");
+    ;   // v2.24: el botón suelto "Faltantes ↗" pasó adentro de la sección 📝 Faltantes
   $("#sRol").textContent = "Panel · " + (ROLES[D.rol] || D.rol);
 }
 $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
-  if(b.id === "bFalt"){ window.open("faltantes.html" + (LA.demo ? "?demo" : ""), "dabox-faltantes"); return; }   // v2.13: siempre la misma pestaña (no abre 10)
+  if(b.dataset.s === "falt" && faltAfuera()){ faltVentana(); return; }                       // v2.24: elegido "siempre en otra ventana"
   tab = b.dataset.s; armarNav(); render(); });
+/* v2.24 · 📝 Faltantes: adentro del panel o en otra ventana (siempre la misma: no abre 10). La elección queda en esta PC */
+const faltAfuera = () => leerLS("faltVentana", "") === "1";
+function faltVentana(){ const w = window.open("faltantes.html" + (LA.demo ? "?demo" : ""), "dabox-faltantes"); if(!w) LA.toast("El navegador bloqueó la ventana: permití las ventanas emergentes para este sitio"); else w.focus(); }
+$("#s-falt").addEventListener("click", e => { if(e.target.closest("#faltAfuera")) faltVentana(); });
+$("#s-falt").addEventListener("change", e => { if(e.target.id === "faltSiempre"){ guardarLS("faltVentana", e.target.checked ? "1" : ""); LA.toast(e.target.checked ? "Desde ahora 📝 Faltantes se abre en otra ventana (en esta PC)" : "📝 Faltantes vuelve a abrirse acá adentro"); if(e.target.checked) faltVentana(); } });
 $("#s-vivo").addEventListener("click", e => { if(e.target.id === "vIrCierres"){ tab = "cierres"; armarNav(); render(); } });
 function renderFiltros(){
   $("#fDias").innerHTML = PERIODOS.map(([d,l]) => `<button data-d="${d}" aria-pressed="${!rango && d===dias}">${l}</button>`).join("") + `<button data-d="r" aria-pressed="${!!rango}" title="Elegir fechas">📅 ${rango ? enPer().slice(4) : "Fechas"}</button>`;
@@ -558,8 +567,9 @@ function liDemo(){
 }
 /* 📝 💲 adentro del panel: la página se carga una sola vez (no se pierde lo escrito al cambiar de sección) y usa la clave del panel */
 function rEmbebido(s){
-  const S = $("#s-" + s); if(S.firstChild) return;
-  S.innerHTML = `<iframe class="embebido" title="${SECCIONES[s][1]}" src="${s === "falt" ? "faltantes.html?embed" + (LA.demo ? "&demo" : "") : "proveedores.html" + (provQ ? "?r=" + Date.now() + "#q=" + encodeURIComponent(provQ) : "")}"></iframe>`; provQ = "";
+  const S = $("#s-" + s); if(S.firstChild){ const c = $("#faltSiempre"); if(s === "falt" && c) c.checked = faltAfuera(); return; }   // v2.24: la casilla sigue lo elegido en esta PC
+  S.innerHTML = (s === "falt" ? `<div class="falt-bar"><button class="btn sm" id="faltAfuera" type="button" title="La misma libreta en otra ventana: podés tenerla al lado del panel">↗ Abrir en otra ventana</button>
+    <label class="note"><input type="checkbox" id="faltSiempre"${faltAfuera() ? " checked" : ""}> Abrir siempre en otra ventana (en esta PC)</label></div>` : "") + `<iframe class="embebido" title="${SECCIONES[s][1]}" src="${s === "falt" ? "faltantes.html?embed" + (LA.demo ? "&demo" : "") : "proveedores.html" + (provQ ? "?r=" + Date.now() + "#q=" + encodeURIComponent(provQ) : "")}"></iframe>`; provQ = "";
 }
 /* 🔎 "Buscar precio" desde 📝 Faltantes: salta a 💲 Proveedores con la búsqueda hecha */
 let provQ = "";
