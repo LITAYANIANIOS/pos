@@ -11,10 +11,12 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PROVEEDORES · DA BOX                                             v1.6
+   PROVEEDORES · DA BOX                                             v1.7
    Buscar precios en las listas de todos los proveedores a la vez (Roman, Joa, Vivi).
    ÍNDICE: 1. Lectores de listas (Excel → filas)  2. Datos y costos  3. Buscar y mostrar
            4. Comparar  5. Pedir  6. Subir listas (solo encargado)  7. Arranque
+   v1.7: reconoce sola la lista de DISTRIBUIDORA PARANÁ (títulos codigo · descripcion · precio; precio SIN IVA). Se guarda como "Parana".
+          Suben la lista completa cada día: al subirla, tildar "lista completa" saca lo que ya no venden. Sin script nuevo.
    v1.6: 🔒 la clave y la llave del link van por POST (base.js v1.5). Necesita script v3.51.
    v1.5: sigue el ☀️/🌙 elegido en el panel o en faltantes (claro u oscuro) · estilos.css?v=2.
    v1.4: el precio grande es el del producto ENTERO (un tubito x12 minas se vende entero); el "c/u" queda chico abajo, por si se fracciona.
@@ -172,6 +174,10 @@ const LECTORES = [
   { prov: "Lispapel", detecta: h => h.includes("codigo") && h.includes("articulo") && h.includes("precio"),
     leer(raw, txt, e){ const h = txt[e].map(c => norm(c).trim()), out = [];             // la versión "IMPRESIÓN" trae 2 bloques lado a lado
       h.forEach((c, j) => { if(c !== "codigo") return; for(let i = e + 1; i < txt.length; i++) out.push([txt[i][j], txt[i][j + 1], numAR(raw[i][j + 2]), "", "", ""]); });
+      return out; } },
+  { prov: "Parana", detecta: h => h.filter(Boolean).join("|") === "codigo|descripcion|precio",   // v1.7 · Distribuidora Paraná (xls viejo, sin IVA)
+    leer(raw, txt, e){ const out = [];
+      for(let i = e + 1; i < txt.length; i++) out.push([txt[i][0], txt[i][1], numAR(raw[i][2]), "", "", ""]);
       return out; } },
   { prov: "Dique", detecta: h => h.filter(Boolean).join("|") === "codigo|nombre|precio",
     leer(raw, txt, e){ const out = [];
