@@ -11,9 +11,12 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.25
+   PANEL · DA BOX                                                 v2.26
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores).
+   v2.26: 💳 5x · Cobros venta por venta (script v3.68 + cruce.gs): cada cobro de Payway (archivo Cobros, sin filtro) contra las ventas
+          Postnet/QR de la caja: diferencia por semana y sucursal con sus causas (medio equivocado · cobró sin cargar · cargó sin cobro),
+          lista para revisar, % de error por cajero y cobros con tarjeta sin presentar (lote sin cerrar). Se van las tarjetas de lotes anotados.
    v2.25: 📚 Listas deja afuera los 📝 presupuestos comunes (caja v3.90: Plantilla = COMUN) y dice cuántos hay. Sin script nuevo.
    v2.24: 📝 FALTANTES adentro del panel (encargado y compras: Joa y Vivi). Se usa acá o se abre aparte con "↗ Abrir en otra ventana"
           (se pueden tener las dos). Opcional, por PC: "Abrir siempre en otra ventana" (la pestaña 📝 abre la ventana y el panel queda donde estaba).
@@ -773,16 +776,17 @@ function rCierres(){
 const DIF_SEMANA = 2000;
 /* ---------- 📥 v2.8 · CARGAR ARCHIVOS: se leen en esta PC y viajan a la planilla por POST con la clave del encargado (nunca en la dirección) ----------
    QR (Transacciones QR) · Movimientos presentados · Liquidaciones (CSV de Payway) · Banco Provincia (Exportar movimientos → formato CAC) */
-const FUENTES = {qr:["QR (Payway)", 8], tq:["Transferencias QR (Payway)", 35], mov:["Movimientos (Payway)", 8], liq:["Liquidaciones (Payway)", 35], banco:["Banco Provincia", 8], bna:["Banco Nación", 0]};   // bna: el alias viejo (sin aviso de "toca cargar")   // nombre, días hasta que avisa
+const FUENTES = {cob:["Cobros (Payway)", 8], qr:["QR (Payway)", 8], tq:["Transferencias QR (Payway)", 35], mov:["Movimientos (Payway)", 8], liq:["Liquidaciones (Payway)", 35], banco:["Banco Provincia", 8], bna:["Banco Nación", 0]};   // bna: el alias viejo (sin aviso de "toca cargar")   // nombre, días hasta que avisa
 let porCargar = [];
 function cargaCard(C){
-  const ult = {qr: C.ultimoQR, tq: C.ultimoTQ, mov: C.ultimoMov, liq: C.ultimoLiq, banco: C.transferencias && C.transferencias.ultimo};
+  const ult = {cob: C.cruce && C.cruce.hasta, qr: C.ultimoQR, tq: C.ultimoTQ, mov: C.ultimoMov, liq: C.ultimoLiq, banco: C.transferencias && C.transferencias.ultimo};
+  const VISIBLES = ["cob", "banco", "liq"];   // v2.26 (5x): QR, Transferencias QR y Movimientos viejos ya no hacen falta (se siguen aceptando)
   const pill = k => { const f = ult[k], d = f ? Math.floor((Date.now() - new Date(f + "T12:00").getTime()) / 864e5) : null;
     return `<span class="pill ${d == null ? "" : d > FUENTES[k][1] ? "warn" : "ok"}">${FUENTES[k][0]}: ${f ? `hasta ${fechaAR(f).slice(0, 5)}${d > FUENTES[k][1] ? ` · hace ${d} días` : ""}` : "sin cargar"}</span>`; };
-  const tocaYa = Object.keys(FUENTES).filter(k => k !== "liq" && k !== "tq" && k !== "bna").some(k => !ult[k] || (Date.now() - new Date(ult[k] + "T12:00").getTime()) / 864e5 > FUENTES[k][1]);
+  const tocaYa = ["cob", "banco"].some(k => !ult[k] || (Date.now() - new Date(ult[k] + "T12:00").getTime()) / 864e5 > FUENTES[k][1]);
   return `<div class="card" style="grid-column:1/-1"><h3><span>📥 Cargar archivos${tocaYa ? ` <span class="pill warn">toca cargar</span>` : ""}</span></h3>
-    <div class="fuentes">${Object.keys(FUENTES).filter(k => k !== "bna").map(pill).join("")}</div>
-    <div class="carga" id="carga" tabindex="0">Soltá acá los archivos de la semana, todos juntos (o <u>tocá para elegirlos</u>): QR, Movimientos y Liquidaciones de Payway los del Banco Provincia (formato CAC, uno por día) y el resumen de Banco Nación (PDF).<input type="file" id="cargaIn" multiple accept=".csv,.txt,.cac,.pdf" hidden></div>
+    <div class="fuentes">${VISIBLES.map(pill).join("")}</div>
+    <div class="carga" id="carga" tabindex="0">Soltá acá los archivos de la semana, todos juntos (o <u>tocá para elegirlos</u>): <b>Cobros de Payway</b> (Cobros → Todos, sin filtro → Descargar), Liquidaciones de Payway, los del Banco Provincia (formato CAC, uno por día) y el resumen de Banco Nación (PDF).<input type="file" id="cargaIn" multiple accept=".csv,.txt,.cac,.pdf" hidden></div>
     <div id="cargaPrev"></div></div>`;
 }
 const csvFilas = t => { const out = []; let f = [], c = "", q = false;
@@ -863,6 +867,7 @@ function tipoArchivo(nombre, t){
   if(/^\d+;\d{4};\d{3};\d+;\d{4}-\d{2}-\d{2};/m.test(t.slice(0, 400))) return "banco";
   if((/BANCO DE LA\s+NACI[OÓ]N|NACION ARGENTINA/i.test(t.slice(0, 3000)) || /^\s*\d\d\/\d\d\/\d{4} \d\d:\d\d:\d\d \d{4} \d{4} /m.test(t.slice(0, 5000)))) return "bna";   // después del CAC: un CAC puede nombrar a Banco Nación en el detalle
   const h = t.slice(0, 2000).toUpperCase();
+  if(h.includes("TID") && h.includes("FECHA APROBADO") && h.includes("MONTO BRUTO")) return "cob";   // v2.26 (5x): Cobros de Payway, sin filtro
   if(h.includes("QR ID") && h.includes("MONTO NETO") && h.includes("NRO CUPON")) return "tq";
   if(h.includes("QR ID") && h.includes("MEDIO DE PAGO")) return "qr";
   if(h.includes("TOTAL_BRUTO") && h.includes("TOTAL_NETO")) return "liq";
@@ -939,6 +944,34 @@ function transfCard(T){
   </div>`;
 }                                     // desde cuánto una diferencia semanal se marca
 const semTxt = w => { const d = new Date(w + "T12:00"); const h = new Date(d); h.setDate(h.getDate() + 6); return `${pad(d.getDate())}/${pad(d.getMonth()+1)} al ${pad(h.getDate())}/${pad(h.getMonth()+1)}`; };
+/* ---------- 💳 v2.26 · 5x · PAYWAY VS CAJA, VENTA POR VENTA (lo calcula cruce.gs en el script) ---------- */
+const CRU_QUE = {sin_cargar: ["Cobrado por Payway, no cargado", "dif-mal"], medio: ["Cobrado por Payway, cargado con otro medio", "dif-mal"], sin_cobro: ["Cargado Postnet/QR, sin cobro en Payway", "dif-mal"], monto: ["Monto distinto", "dif-nc"]};
+let cruVerTodo = false;
+function cruceCard(X){
+  if(!X || !X.hay) return `<div class="card" style="grid-column:1/-1"><h3>💳 Payway vs caja</h3><div class="empty">${X && X.error ? "No se pudo calcular: " + esc(X.error) : "Cargá arriba el archivo <b>Cobros de Payway</b> (Cobros → Todos → sin filtro → Descargar) y acá cada cobro se busca en las ventas Postnet/QR de la caja."}</div></div>`;
+  const sem = (X.semanas || []).filter(x => deSuc(x[1]) || x[1] === "PORTAL").sort((a, b) => b[0].localeCompare(a[0]) || SUCS.indexOf(a[1]) - SUCS.indexOf(b[1]));
+  const tot = sem.reduce((a, x) => a.map((v, i) => v + (x[i + 2] || 0)), [0, 0, 0, 0, 0, 0]);
+  const casos = (X.casos || []).filter(x => deSuc(x[1]) || x[1] === "PORTAL"), ver = cruVerTodo ? casos : casos.slice(0, 60);
+  const caj = (X.cajeros || []).map(c => { const e = c[2] + c[3] + c[4]; return [...c, c[1] ? e / c[1] * 100 : 0]; }).filter(c => c[1] || c[2]).sort((a, b) => b[5] - a[5]);
+  const sp = (X.sinPresentar || []).filter(x => deSuc(x[1]) || x[1] === "PORTAL");
+  const d = (p, c) => { const v = p - c; return Math.abs(v) < DIF_SEMANA ? `<span class="dif-ok">OK</span>` : `<span class="dif-mal">${v > 0 ? "Payway +" : "caja +"}${money(Math.abs(v))}</span>`; };
+  const n = (v) => v ? money(v) : `<span class="m">—</span>`;
+  return `<div class="card" style="grid-column:1/-1"><h3>💳 Payway vs caja, venta por venta <span class="m" style="font-weight:500">Payway cargado del ${fechaAR(X.desde)} al ${fechaAR(X.hasta)}</span></h3>
+    <p class="note">Cada cobro de Payway (posnet, QR del posnet y QR portal) se busca en las ventas <b>Postnet / QR</b> de la caja: misma sucursal, mismo monto, hasta ${X.min} min. Payway cobró <b>${money(tot[0])}</b> · la caja tiene <b>${money(tot[1])}</b> · diferencia <b>${money(tot[0] - tot[1])}</b>. Lo que da neto cero (otra hora, pago partido, ±$ 50) no se lista.</p>
+    ${sem.length ? `<div class="tw"><table><tr><th>Semana</th><th>Sucursal</th><th class="r">Payway</th><th class="r">Caja Postnet/QR</th><th class="r">Diferencia</th><th class="r">Medio equivocado</th><th class="r">Cobró sin cargar</th><th class="r">Cargó sin cobro</th></tr>
+      ${sem.map(x => `<tr><td class="num">${semTxt(x[0])}</td><td>${x[1] === "PORTAL" ? "QR portal (sin sucursal)" : sucTag(x[1])}</td><td class="r">${money(x[2])}</td><td class="r">${money(x[3])}</td><td class="r">${d(x[2], x[3])}</td><td class="r">${n(x[4])}</td><td class="r">${n(x[5])}</td><td class="r">${n(x[6])}</td></tr>`).join("")}</table></div>` : ""}
+    ${sp.length ? `<h4 style="margin:12px 0 4px">⚠️ Tarjetas sin presentar (${sp.length} · ${money(sp.reduce((a, x) => a + x[2], 0))})</h4><p class="note">Aprobadas hace más de 4 días y Payway todavía no las presentó: casi siempre es un <b>cierre de lote sin hacer</b> en el posnet. Sin cierre, Payway no paga.</p>
+      <div class="tw"><table><tr><th>Cuándo</th><th>Sucursal</th><th>Tarjeta</th><th class="r">Monto</th></tr>${sp.map(x => `<tr><td class="num">${hm(x[0])}</td><td>${x[1] === "PORTAL" ? "QR portal" : sucTag(x[1])}</td><td class="m">${esc(x[3])}</td><td class="r">${money(x[2])}</td></tr>`).join("")}</table></div>` : ""}
+    <h4 style="margin:12px 0 4px">Para revisar (${casos.length}${X.casosTotal > (X.casos || []).length ? ` de ${X.casosTotal}` : ""})</h4>
+    ${casos.length ? `<div class="tw"><table><tr><th>Cuándo</th><th>Sucursal</th><th>Cajero</th><th>Qué pasó</th><th class="r">Monto</th><th>Detalle</th></tr>
+      ${ver.map(x => `<tr><td class="num">${hm(x[0])}</td><td>${x[1] === "PORTAL" ? "QR portal" : sucTag(x[1])}</td><td>${esc(x[2] || "¿?")}</td><td class="${CRU_QUE[x[3]][1]}">${CRU_QUE[x[3]][0]}</td><td class="r"><b>${money(x[4])}</b></td><td class="m">${esc(x[5])}</td></tr>`).join("")}</table></div>
+      ${casos.length > ver.length ? `<button class="btn sm" id="cruTodo" type="button" style="margin-top:8px">Ver los ${casos.length}</button>` : ""}` : `<div class="empty" style="padding:10px">✓ Todo cruza.</div>`}
+    ${caj.length ? `<details style="margin-top:12px"><summary class="m" style="cursor:pointer">Por cajero</summary><div class="tw"><table><tr><th>Cajero</th><th class="r">Ventas Postnet/QR</th><th class="r">Cobró sin cargar</th><th class="r">Medio equivocado</th><th class="r">Cargó sin cobro</th><th class="r">% con error</th></tr>
+      ${caj.map(c => `<tr><td>${esc(c[0])}</td><td class="r">${c[1]}</td><td class="r">${c[2] || "—"}</td><td class="r">${c[3] || "—"}</td><td class="r">${c[4] || "—"}</td><td class="r ${c[5] >= 10 ? "dif-mal" : ""}">${c[5].toFixed(1)}%</td></tr>`).join("")}</table></div>
+      <p class="note">El cajero de "cobró sin cargar" es quien estaba cargando ventas en esa sucursal (hasta 30 min antes o después).</p></details>` : ""}
+  </div>`;
+}
+document.addEventListener("click", e => { if(e.target.id === "cruTodo"){ cruVerTodo = true; rCobros(); } });
 function rCobros(){
   if(faltaPesada("cobros")) return esperaPesada("cobros", $("#s-cobros"));   // v2.18
   const C = D.cobros || {semanas:[], movimientos:[], liquidaciones:[], hojas:{}};
@@ -953,16 +986,7 @@ function rCobros(){
   $("#s-cobros").innerHTML = `<div class="grid">
     ${cargaCard(C)}
     ${transfCard(C.transferencias)}
-    <div class="card"><h3>💳 Postnet y QR: semana por semana</h3>
-      <p class="note">Diferencia = Postnet/QR cobrado en la caja − (cierres de lote anotados + QR pagado con transferencia). Cerca de 0 = bien. <b>Falta</b>: se cobró por Payway algo que no se cargó como Postnet/QR. <b>Sobra</b>: se cargó como Postnet/QR algo que se cobró de otra forma.</p>
-      ${filas.length ? `<div class="tw"><table><tr><th>Semana</th><th>Sucursal</th><th class="r">Caja Postnet/QR</th><th class="r">Lotes anotados</th>${hayPw ? `<th class="r">Payway presentó</th>` : ""}<th class="r">QR transferencia</th><th class="r">Diferencia</th><th class="r">Cierres sin lote</th></tr>
-      ${filas.map(x => { const usa = x[2] > 0 || x[3] > 0, d = x[2] - x[3] - x[4]; return `<tr${usa ? "" : ' class="m"'}><td class="num">${semTxt(x[0])}</td><td>${sucTag(x[1])}</td><td class="r">${money(x[2])}</td><td class="r">${money(x[3])}</td>${hayPw ? `<td class="r">${x[7] == null ? "—" : `${money(x[7])}${Math.abs(x[7] - x[3]) >= DIF_SEMANA ? `<br><span class="dif-mal" title="Lotes anotados por los cajeros − lo que Payway presentó">${x[3] > x[7] ? "anotaron de más " : "anotaron de menos "}${money(Math.abs(x[7] - x[3]))}</span>` : ""}`}</td>` : ""}<td class="r">${money(x[4])}</td><td class="r">${dif(d, usa)}</td><td class="r">${x[6] ? `<span class="dif-mal">${x[6]} de ${x[5]}</span>` : x[5] ? "—" : ""}</td></tr>`; }).join("")}</table></div>` : `<div class="empty">Sin datos todavía.</div>`}
-    </div>
-    <div class="card"><h3>Lotes anotados vs Payway</h3>
-      <p class="note">Total de la semana, todas las sucursales: lo que anotaron los cajeros contra lo que Payway presentó (archivo Movimientos). Una diferencia grande = un lote mal tipeado o un cierre de lote sin hacer.</p>
-      ${mov.length ? `<div class="tw"><table><tr><th>Semana</th><th class="r">Lotes anotados</th><th class="r">Payway presentó</th><th class="r">Diferencia</th></tr>
-      ${mov.map(([w,m]) => { const a = sem[w] || 0, d = a - m; return `<tr><td class="num">${semTxt(w)}</td><td class="r">${money(a)}</td><td class="r">${money(m)}</td><td class="r">${a ? dif(d, true) : '<span class="dif-nc">sin lotes anotados</span>'}</td></tr>`; }).join("")}</table></div>` : `<div class="empty">Pegá el archivo de Movimientos en la hoja <b>Movimientos Payway</b> (opcional).</div>`}
-    </div>
+    ${cruceCard(C.cruce)}
     <div class="card"><h3>Costo de cobrar con tarjeta</h3>
       <p class="note">Comisiones e impuestos que descuenta Payway: tarjetas (archivo Liquidaciones) y QR pagado con transferencia (archivo Transferencias). Las retenciones de IIBB son pago a cuenta: preguntale al contador si las computan. ${tot[0] ? `Total: <b>${money(tot[1])}</b> sobre ${money(tot[0])} cobrados (<b>${(tot[1]/tot[0]*100).toFixed(1)}%</b>).` : ""}</p>
       ${liq.length ? `<div class="tw"><table><tr><th>Mes</th><th>Marca</th><th class="r">Cobrado</th><th class="r">Comisión</th><th class="r">Impuestos</th><th class="r">Costo %</th></tr>
@@ -1775,7 +1799,11 @@ function datosDemo(){
   for(let d = 0; d < dias; d++) SUCS.forEach((s,i) => { const r = rnd(), dif = r < .15 ? -Math.round(rnd()*8000) : r < .22 ? Math.round(rnd()*3000) : 0;
     cierres.push([ahora - d*864e5 - i*3e5, s, cajeros[Math.floor(rnd()*cajeros.length)], Math.round(2e5 + rnd()*5e5), dif, rnd() < .1 ? -1500 : 0, Math.round(1e5 + rnd()*2e5), 0, ...(rnd() < .12 ? [2 + (rnd() < .3 ? 1 : 0), dif ? "error de vuelto" : "", "DA BOX", dif - 5000] : [1, dif ? "error de vuelto" : "", "DA BOX", null])]); });
   const sinCierre = [[ymd(new Date(ahora - 864e5)), "MORENO", 2, 7400, ahora - 864e5 + 3e5, ahora - 864e5 + 15e5, ["Mica"]]];
-  const cobros = {semanas:[], movimientos:[], liquidaciones:[], ultimoQR: ymd(new Date(ahora - 2*864e5)), ultimoMov: ymd(new Date(ahora - 12*864e5)), ultimoLiq: ymd(new Date(ahora - 20*864e5)), hojas:{qr:true, mov:true, liq:true},
+  const cruce = {hay:true, desde: ymd(new Date(ahora - 13*864e5)), hasta: ymd(new Date(ahora - 864e5)), min:20, portal:["MORENO","NACION"],
+    semanas: SUCS.map(s => [ymd(new Date(ahora - 7*864e5 - ((new Date(ahora - 7*864e5).getDay()+6)%7)*864e5)), s, 1200000, 1180000, 6000, 18000, 4000, 0, 300, 290]),
+    casos:[[ahora - 2*864e5 - 4e6, "FALCON", "Joa", "sin_cargar", 7900, "QR - Terminal · Pago con transf."], [ahora - 3*864e5, "MORENO", "Manu C", "medio", 4500, "Efectivo · QR - Portal · Pago con transf."], [ahora - 4*864e5, "SOMISA", "Paula", "sin_cobro", 3200, "venta SOM-demo"]], casosTotal:3,
+    cajeros:[["Joa", 120, 6, 2, 1], ["Manu C", 200, 1, 5, 2], ["Manu R", 180, 0, 1, 0]], sinPresentar:[[ahora - 6*864e5, "SOMISA", 12000, "Visa Debito"]]};
+  const cobros = {cruce, semanas:[], movimientos:[], liquidaciones:[], ultimoQR: ymd(new Date(ahora - 2*864e5)), ultimoMov: ymd(new Date(ahora - 12*864e5)), ultimoLiq: ymd(new Date(ahora - 20*864e5)), hojas:{qr:true, mov:true, liq:true},
     transferencias: {hay:true, ultimo: ymd(new Date(ahora - 864e5)), horas:6, cruzadas:142, semanas:[[ymd(new Date(ahora - 3*864e5)), "FALCON", 412000, 397000, 1, 15000], [ymd(new Date(ahora - 3*864e5)), "NACION", 205000, 205000, 0, 0]],
       sinBanco:[[ahora - 2*864e5 - 5e6, "FALCON", "Mica", "Venta", 15000, "V-1"]], sinVenta:[[ahora - 2*864e5, 50000, "FARIAS, JUAN MANUEL"], [ahora - 3*864e5, 2200, "LACUADRA, REBECA"]]}};
   for(let k = 0; k < 6; k++){ const d = new Date(ahora - k*7*864e5); d.setDate(d.getDate() - (d.getDay()+6)%7); const w = ymd(d); let lotes = 0;

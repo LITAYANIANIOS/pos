@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
-  CAJA · DA BOX · Lita & Añaños · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
-  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.90/ :
+  CAJA · DA BOX · Lita & Añaños · v3.91 (💳 5x: cierre sin lote) · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
+  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.91/ :
     caja.css · qrcode.js · nucleo.js · venta.js · ticket.js · barra.js · presupuestos.js · copias.js · cierre.js · conexion.js · reloj.js · arranque.js
-  caja-beta.html y caja-rapida.html son el MISMO archivo: la beta prueba una carpeta nueva (ej. caja/v3.90/);
+  caja-beta.html y caja-rapida.html son el MISMO archivo: la beta prueba una carpeta nueva (ej. caja/v3.91/);
   pasarla a las sucursales = subir este mismo archivo como caja-rapida.html. Volver atrás = volver a la carpeta anterior.
 -->
 <html lang="es-AR">
@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f6c445">
 <script>/* tema antes de pintar, para que no parpadee */try{const t=localStorage.getItem("caja.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;900&display=swap">
-<link rel="stylesheet" href="caja/v3.90/caja.css">
+<link rel="stylesheet" href="caja/v3.91/caja.css">
 </head>
 <body>
 
@@ -347,19 +347,14 @@
       <p class="note" id="cGastosInfo"></p>
       <h4>Efectivo en caja</h4>
       <table class="billetes" id="tBilletes"></table>
-      <h4>Posnet: cierre de lote</h4>
-      <div class="form2">
-        <label>Total del ticket de cierre de lote <input id="cLote" class="mon" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
-      </div>
-      <p class="note">Hacé el <b>cierre de lote en el posnet</b> (sin cierre, Payway no paga las tarjetas) y anotá el total del ticket. Si no hubo cobros con posnet, poné 0. Lo controla el encargado cada semana.</p>
-      <div class="err" id="cLoteErr" hidden>Falta el total del cierre de lote del posnet (si no hubo cobros con posnet, poné 0).</div>
+      <p class="note">💳 Antes de cerrar, hacé el <b>cierre de lote en el posnet</b> (sin cierre, Payway no paga las tarjetas). No hace falta anotar el total.</p>
       <button class="btn teal big" id="bComparar">Comparar con el sistema</button>
     </div>
 
     <div class="card cierre-guia" aria-hidden="true">
       <h3><span>2 · Resultado</span></h3>
       <p class="note">Cuando termines de contar, tocá <b>Comparar con el sistema</b>: acá vas a ver lo esperado, lo contado y la diferencia de efectivo y posnet.</p>
-      <ol class="note" style="padding-left:18px;margin:0"><li>Poné el fondo inicial (el cambio con el que abriste).</li><li>Contá los billetes: cantidad de cada uno.</li><li>Anotá el total del cierre de lote del posnet.</li></ol>
+      <ol class="note" style="padding-left:18px;margin:0"><li>Poné el fondo inicial (el cambio con el que abriste).</li><li>Contá los billetes: cantidad de cada uno.</li><li>Hacé el cierre de lote en el posnet (no se anota).</li></ol>
     </div>
     <div class="card" id="cResultado" hidden>
       <h3><span>2 · Resultado</span><span class="pill" id="cOrigen"></span></h3>
@@ -741,16 +736,16 @@
   <svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 12 L8 9 L30 1 L33 4 L11 12 Z" fill="#f6c445" stroke="#1f2a24" stroke-width="1.2"/><path d="M2 12 L8 9 L11 12 Z" fill="#e8c9a0" stroke="#1f2a24" stroke-width="1"/><path d="M2 12 L4 11 L5 12 Z" fill="#1f2a24"/><path d="M30 1 L33 4" stroke="#e46b6b" stroke-width="3"/></svg></div></div>
 
 <script src="comun/etiquetas.js?v=2"></script>   <!-- v3.84 · 🏷️ diseño y dibujo de las etiquetas (el mismo que el panel) -->
-<script src="caja/v3.90/qrcode.js"></script>
-<script src="caja/v3.90/nucleo.js"></script>
-<script src="caja/v3.90/venta.js"></script>
-<script src="caja/v3.90/ticket.js"></script>
-<script src="caja/v3.90/barra.js"></script>
-<script src="caja/v3.90/presupuestos.js"></script>
-<script src="caja/v3.90/copias.js"></script>
-<script src="caja/v3.90/cierre.js"></script>
-<script src="caja/v3.90/conexion.js"></script>
-<script src="caja/v3.90/reloj.js"></script>
-<script src="caja/v3.90/arranque.js"></script>
+<script src="caja/v3.91/qrcode.js"></script>
+<script src="caja/v3.91/nucleo.js"></script>
+<script src="caja/v3.91/venta.js"></script>
+<script src="caja/v3.91/ticket.js"></script>
+<script src="caja/v3.91/barra.js"></script>
+<script src="caja/v3.91/presupuestos.js"></script>
+<script src="caja/v3.91/copias.js"></script>
+<script src="caja/v3.91/cierre.js"></script>
+<script src="caja/v3.91/conexion.js"></script>
+<script src="caja/v3.91/reloj.js"></script>
+<script src="caja/v3.91/arranque.js"></script>
 </body>
 </html>
