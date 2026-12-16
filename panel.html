@@ -11,9 +11,11 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.26
+   PANEL · DA BOX                                                 v2.27
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores).
+   v2.27: versiones a la vista (script v3.69): arriba, al lado de ↻ Actualizar, "script v3.69 · panel v2.27"; en rojo si el script
+          publicado no es el esperado o si le falta un archivo aparte (ej. controles.gs) · 🏦 Transferencias aclara hasta qué día se controla.
    v2.26: 💳 5x · Cobros venta por venta (script v3.68 + cruce.gs): cada cobro de Payway (archivo Cobros, sin filtro) contra las ventas
           Postnet/QR de la caja: diferencia por semana y sucursal con sus causas (medio equivocado · cobró sin cargar · cargó sin cobro),
           lista para revisar, % de error por cajero y cobros con tarjeta sin presentar (lote sin cerrar). Se van las tarjetas de lotes anotados.
@@ -214,7 +216,7 @@ iframe.embebido{width:100%;height:calc(100vh - 120px);min-height:520px;border:0;
     <div class="seg" id="fDias" aria-label="Período"></div>
     <span id="fRango" hidden><input type="date" class="campo" id="rD" aria-label="Desde"> a <input type="date" class="campo" id="rH" aria-label="Hasta"><button class="btn sm" id="rOk" type="button">Ver</button></span>
     <div class="seg" id="fSuc" aria-label="Sucursal"></div>
-    <div class="der"><button class="btn sm" id="bAct">↻ Actualizar</button></div>
+    <div class="der"><span class="pill" id="sVer" hidden></span> <button class="btn sm" id="bAct">↻ Actualizar</button></div>
   </div>
   <section id="s-vivo" hidden></section>
   <section id="s-ventas" hidden></section>
@@ -262,6 +264,7 @@ const REFRESCO_MIN = 5;                                      // se actualiza sol
    ===================================================================== */
 let D = null, dias = +leerLS("dias", 30) || 30, suc = "TODAS", tab = null, cargando = false, rango = null;   // rango: [desde, hasta] (yyyy-mm-dd) o null
 /* v2.18 · ⚡ el login trae solo lo liviano; 💳 Cobros y 🔍 Control (lo pesado: banco, QR, Payway) se piden al abrirlos */
+const PANEL_V = "2.27", SCRIPT_ESPERADO = "3.69";   // v2.27 · versiones a la vista: subir las dos al entregar una tanda
 const PESADAS = ["cobros","control"], LIVIANAS = "vivo,ventas,mensual,cierres,sobres,productos";
 const ESPERA = {_tiempo: 90000, _sinReintento: 1};          // hasta 90 s, sin reintento automático (el reintento duplicaba el trabajo de la planilla)
 const perParams = () => rango ? {dias, desde:rango[0], hasta:rango[1]} : {dias};
@@ -278,6 +281,16 @@ async function actualizar(){
   finally{ cargando = false; $("#bAct").textContent = "↻ Actualizar"; }
 }
 $("#aviso").addEventListener("click", e => { if(e.target.id === "bReint") actualizar(); });
+/* v2.27 · versiones a la vista (solo Encargado): gris = todo bien · rojo = falta publicar el script o le falta un archivo aparte */
+function verChip(){
+  const el = $("#sVer"); if(!D || D.rol !== "admin"){ el.hidden = true; return; }
+  const v = D.version, faltan = D.faltan || [];
+  let txt = `script v${v || "?"} · panel v${PANEL_V}`, cls = "pill", tit = "Versión del script publicado y de esta página";
+  if(!v){ txt = `script anterior a v${SCRIPT_ESPERADO} · panel v${PANEL_V}`; cls = "pill bad"; tit = `Falta publicar el script v${SCRIPT_ESPERADO} (Administrar implementaciones → ✏️ → Nueva versión)`; }
+  else if(v !== SCRIPT_ESPERADO){ cls = "pill bad"; tit = `Este panel espera el script v${SCRIPT_ESPERADO}: publicá la Nueva versión`; txt += ` (esperado v${SCRIPT_ESPERADO})`; }
+  if(faltan.length){ cls = "pill bad"; txt = `⚠️ falta ${faltan.map(f => f + ".gs").join(", ")} · ` + txt; tit = "En el Apps Script falta un archivo aparte: lo que depende de él no anda (las ventas se guardan igual). Agregalo y publicá la Nueva versión"; }
+  el.textContent = txt; el.className = cls; el.title = tit; el.hidden = false;
+}
 let pesCargando = {}, pesError = {}, pesFresco = {};
 const faltaPesada = s => !LA.demo && D && (s === "cobros" ? !D.cobros : (!D.control && !D._ctrlSin) || D._ctrlKey !== perKey());
 async function pesada(s){
@@ -353,6 +366,7 @@ function render(){
   $("#titulo").innerHTML = `<i class="emo">${SECCIONES[tab][0]}</i>${SECCIONES[tab][1]}`;
   const gen = tab === "cobros" && D.cobros && D.cobros.generado ? D.cobros.generado : D.generado;   // v2.18: Cobros dice cuándo se calculó (caché de la planilla)
   $("#sAct").textContent = "Actualizado " + new Date(gen).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  verChip();
   ({vivo:rVivo, ventas:rVentas, mensual:rMensual, cierres:rCierres, sobres:rSobres, cobros:rCobros, control:rControl, productos:rProductos, precios:rPrecios, listas:rListas, horas:rHoras, falt:() => rEmbebido("falt"), prov:() => rEmbebido("prov")})[tab]();
 }
 /* =====================================================================
@@ -931,7 +945,7 @@ function transfCard(T){
   const sem = (T.semanas || []).filter(x => deSuc(x[1])).sort((a, b) => b[0].localeCompare(a[0]) || SUCS.indexOf(a[1]) - SUCS.indexOf(b[1]));
   const sb = (T.sinBanco || []).filter(x => deSuc(x[1])), sv = T.sinVenta || [];
   return `<div class="card" style="grid-column:1/-1"><h3>🏦 Transferencias: caja vs. banco <span class="m" style="font-weight:500">banco cargado hasta ${fechaAR(T.ultimo)}</span></h3>
-    <p class="note">Cada venta o cobro de cta. cte. con <b>Transferencia</b> se busca en el banco: mismo importe y hasta ${T.horas} h de diferencia. ✓ ${T.cruzadas} cruzadas.</p>
+    <p class="note">Cada venta o cobro de cta. cte. con <b>Transferencia</b> se busca en el banco: mismo importe y hasta ${T.horas} h de diferencia. ✓ ${T.cruzadas} cruzadas. Lo cobrado después del ${fechaAR(T.ultimo)} se controla cuando cargues el banco de esos días.</p>
     ${sb.length ? `<h4 style="margin:10px 0 4px">⚠️ En la caja pero no en el banco (${sb.length} · ${money(sb.reduce((a, x) => a + x[4], 0))})</h4>
       <p class="note">Revisá el comprobante: puede ser una transferencia a otra cuenta, un monto mal cargado, o que el cliente pagó con QR o efectivo y se cargó como transferencia.</p>
       <div class="tw"><table><tr><th>Cuándo</th><th>Sucursal</th><th>Cajero</th><th>Qué</th><th class="r">Importe</th></tr>
@@ -1830,7 +1844,7 @@ function datosDemo(){
   C2.forEach((c, i) => [SUCS[i % 4], SUCS[(i+1) % 4]].forEach(s => { const v = Math.round(3e5 + rnd()*9e5), pr = 8 + rnd()*6, pc = i === 4 && s === SUCS[0] ? pr*2.1 : pr*(.6 + rnd()*.8);
     control.genericos.push([c, s, v, Math.round(v*pc/100), pc, pr, Math.round(rnd()*(pc > pr*1.5 ? 25 : 6)), pc > pr*1.5 ? ["genérico alto"] : []]); }));
   control.transfSinBanco.push(["Luka", "MORENO", 2, 18500], ["Mica", "SOMISA", 1, 7200]);
-  return {rol:"admin", dias, generado:ahora, r, secciones:["vivo","ventas","mensual","cierres","sobres","cobros","control","productos","precios"], cobros, control, sinCierre, sobres, cobrosCC, sinFacturar,
+  return {rol:"admin", version:SCRIPT_ESPERADO, faltan:[], dias, generado:ahora, r, secciones:["vivo","ventas","mensual","cierres","sobres","cobros","control","productos","precios"], cobros, control, sinCierre, sobres, cobrosCC, sinFacturar,
     vivo:[["FALCON","1","Celi","08:58",0,ahora-4e4],["FALCON","2","Joa","09:05",2,ahora-9e4],["MORENO","","Manu R","08:30",0,ahora-3e4],["NACION","","Delfi","09:00",0,ahora-36e5],["SOMISA","","Luka","13:30",0,ahora-2e4]],
     dia, horas:Object.values(horas), productos:prod, mensual, cierres};
 
