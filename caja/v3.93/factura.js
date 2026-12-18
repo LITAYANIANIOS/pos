@@ -1,4 +1,4 @@
-/* CAJA · DA BOX · factura.js (v3.93) · 13 · 🧾 factura electrónica de ARCA (piloto Falcon)
+/* CAJA · DA BOX · factura.js (v3.93b · 18/12: el PDF sale con el nombre de la factura) · 13 · 🧾 factura electrónica de ARCA (piloto Falcon)
    Se carga desde caja-rapida.html / caja-beta.html después de conexion.js. Necesita script v3.70 + factura.gs v1.1.
    · Solo en FACT_SUCS (piloto: Falcon y el Depósito, que factura con el punto de venta de Falcon). En las demás no aparece nada.
    · F2 o 🧾 Factura en la última venta (o en el Ticket de cualquier venta) → ventanita: Enter = B a consumidor final.
@@ -192,7 +192,14 @@ function factQR(url){
 }
 function imprimirFactura(id){
   const f = facts[id], s = ventaDe(id); if(!f) return;
-  imprimir(facturaHTML(f, s), `Factura ${f.letra} ${f.numero} - LITA Y AÑAÑOS`, FACT_CSS);
+  const nombre = `Factura ${f.letra} ${f.numero} - LITA Y AÑAÑOS`, antes = document.title;
+  document.title = nombre;                                              // v3.93b: Chrome nombra el PDF con el título de la página, no con el del iframe
+  const fr = document.createElement("iframe");
+  fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  fr.srcdoc = `<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><title>${esc(nombre)}</title><style>body{margin:0}${FACT_CSS}</style></head><body>${facturaHTML(f, s)}</body></html>`;
+  const volver = () => { document.title = antes; setTimeout(() => fr.remove(), 500); };
+  fr.onload = () => { const w = fr.contentWindow; w.onafterprint = volver; setTimeout(() => { w.focus(); w.print(); }, 300); setTimeout(() => { if(document.title === nombre) document.title = antes; }, 120000); };
+  document.body.appendChild(fr);
 }
 function facturaHTML(f, s){
   const A = f.letra === "A", suc = String(f.sucursal || (s && s.sucursal) || "FALCON").toUpperCase(), sucF = suc === "DEPOSITO" ? "FALCON" : suc;
