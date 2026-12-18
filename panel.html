@@ -11,9 +11,11 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.28
+   PANEL · DA BOX                                                 v2.29
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores).
+   v2.29: 🧾 Facturación (Encargado y Dueño · script v3.71 + factura.gs v1.2): lo facturado desde DA BOX en el período (total, IVA, A/B,
+          notas de crédito), lista con cliente y CAE, y las fallas de la caja. Don Gestión sigue aparte.
    v2.28: espera el script v3.70 (facturación, tanda 1) · el chip se pone rojo solo si el script es MÁS VIEJO que el esperado (no si es más nuevo).
    v2.27: versiones a la vista (script v3.69): arriba, al lado de ↻ Actualizar, "script v3.69 · panel v2.27"; en rojo si el script
           publicado no es el esperado o si le falta un archivo aparte (ej. controles.gs) · 🏦 Transferencias aclara hasta qué día se controla.
@@ -225,6 +227,7 @@ iframe.embebido{width:100%;height:calc(100vh - 120px);min-height:520px;border:0;
   <section id="s-cierres" hidden></section>
   <section id="s-sobres" hidden></section>
   <section id="s-cobros" hidden></section>
+  <section id="s-facturas" hidden></section>
   <section id="s-control" hidden></section>
   <section id="s-productos" hidden></section>
   <section id="s-precios" hidden></section>
@@ -245,7 +248,7 @@ const {$, esc, money, millones, pct, pad, ymd, fechaAR, norm, hace, leerLS, guar
 /* =====================================================================
    1. CONFIGURACIÓN
    ===================================================================== */
-const SECCIONES = {vivo:["🟢","En vivo"], ventas:["📈","Ventas"], mensual:["📅","Meses"], cierres:["💵","Cierres"], sobres:["💰","Sobres"], cobros:["💳","Cobros"], control:["🔍","Control"], productos:["📦","Productos"], precios:["🏷️","Precios"], falt:["📝","Faltantes"], prov:["💲","Proveedores"], listas:["📚","Listas"], horas:["⏱","Horas"]};
+const SECCIONES = {vivo:["🟢","En vivo"], ventas:["📈","Ventas"], mensual:["📅","Meses"], cierres:["💵","Cierres"], sobres:["💰","Sobres"], cobros:["💳","Cobros"], control:["🔍","Control"], productos:["📦","Productos"], facturas:["🧾","Facturación"], precios:["🏷️","Precios"], falt:["📝","Faltantes"], prov:["💲","Proveedores"], listas:["📚","Listas"], horas:["⏱","Horas"]};
 const ROLES = {admin:"Encargado", dueno:"Dueño", compras:"Compras"};
 const CON_COMPRAS = ["admin","compras"];                    // roles que ven el link al tablero de compras
 const PERIODOS = [[1,"Hoy"],[7,"7 días"],[30,"30 días"],[90,"90 días"],[365,"1 año"]];
@@ -265,8 +268,8 @@ const REFRESCO_MIN = 5;                                      // se actualiza sol
    ===================================================================== */
 let D = null, dias = +leerLS("dias", 30) || 30, suc = "TODAS", tab = null, cargando = false, rango = null;   // rango: [desde, hasta] (yyyy-mm-dd) o null
 /* v2.18 · ⚡ el login trae solo lo liviano; 💳 Cobros y 🔍 Control (lo pesado: banco, QR, Payway) se piden al abrirlos */
-const PANEL_V = "2.28", SCRIPT_ESPERADO = "3.70";   // v2.27 · versiones a la vista: subir las dos al entregar una tanda
-const PESADAS = ["cobros","control"], LIVIANAS = "vivo,ventas,mensual,cierres,sobres,productos";
+const PANEL_V = "2.29", SCRIPT_ESPERADO = "3.71";   // v2.27 · versiones a la vista: subir las dos al entregar una tanda
+const PESADAS = ["cobros","control"], LIVIANAS = "vivo,ventas,mensual,cierres,sobres,productos,facturas";   // v2.29: + facturas
 const ESPERA = {_tiempo: 90000, _sinReintento: 1};          // hasta 90 s, sin reintento automático (el reintento duplicaba el trabajo de la planilla)
 const perParams = () => rango ? {dias, desde:rango[0], hasta:rango[1]} : {dias};
 const perKey = () => rango ? rango.join("|") : String(dias);
@@ -369,7 +372,7 @@ function render(){
   const gen = tab === "cobros" && D.cobros && D.cobros.generado ? D.cobros.generado : D.generado;   // v2.18: Cobros dice cuándo se calculó (caché de la planilla)
   $("#sAct").textContent = "Actualizado " + new Date(gen).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
   verChip();
-  ({vivo:rVivo, ventas:rVentas, mensual:rMensual, cierres:rCierres, sobres:rSobres, cobros:rCobros, control:rControl, productos:rProductos, precios:rPrecios, listas:rListas, horas:rHoras, falt:() => rEmbebido("falt"), prov:() => rEmbebido("prov")})[tab]();
+  ({vivo:rVivo, ventas:rVentas, mensual:rMensual, cierres:rCierres, sobres:rSobres, cobros:rCobros, control:rControl, productos:rProductos, facturas:rFacturas, precios:rPrecios, listas:rListas, horas:rHoras, falt:() => rEmbebido("falt"), prov:() => rEmbebido("prov")})[tab]();
 }
 /* =====================================================================
    v2.23 · ⏱ HORAS — reloj fichador (fichaje.gs v1.4). Encargado: ve, corrige fichadas, carga V/E y descuenta del sueldo.
@@ -1257,6 +1260,40 @@ function rProductos(){
 
 
 /* =====================================================================
+   7a. 🧾 FACTURACIÓN (v2.29) — lo facturado desde DA BOX (ARCA, punto de venta 00005 en el piloto de Falcon).
+       filas: [ts, suc, tipo, número, total, neto, iva, cliente, doc, cajero, venta, cae, ambiente, origen, vence CAE] · fallas: [ts, suc, cajero, venta, texto]
+   ===================================================================== */
+let faProd = true;                                                       // solo producción (las de homologación son pruebas)
+function rFacturas(){
+  const F = D.facturas || {};
+  if(F.error){ $("#s-facturas").innerHTML = `<div class="card"><div class="empty">⚠️ ${esc(F.error)}</div></div>`; return; }
+  const filas = (F.filas || []).filter(f => deSuc(f[1]) && (!faProd || f[12] === "prod"));
+  const nc = f => /^NC/.test(f[2]), sig = f => nc(f) ? -1 : 1;
+  const tot = filas.reduce((a, f) => a + sig(f) * f[4], 0), iva = filas.reduce((a, f) => a + sig(f) * f[6], 0);
+  const cuenta = t => filas.filter(f => f[2] === t), suma = t => cuenta(t).reduce((a, f) => a + f[4], 0);
+  const fallas = (F.fallas || []).filter(x => deSuc(x[1]));
+  const prueba = (F.filas || []).filter(f => f[12] !== "prod").length;
+  const fila = f => `<tr><td class="num">${fechaHM(f[0])}</td><td>${sucTag(f[1])}</td><td><b>${esc(f[2])}</b><br><span class="m">${esc(f[3])}</span></td>
+    <td>${esc(f[7])}${f[8] ? `<br><span class="m">${esc(f[8])}</span>` : ""}</td><td class="r"><b>${nc(f) ? "−" : ""}${money(f[4])}</b><br><span class="m">IVA ${money(f[6])}</span></td>
+    <td class="m">${esc(f[9] || (/prueba manual/.test(f[13]) ? "a mano (editor)" : ""))}</td><td class="m">CAE ${esc(f[11])}${f[12] !== "prod" ? `<br><span class="pill bad">prueba</span>` : ""}</td></tr>`;
+  $("#s-facturas").innerHTML = `<div class="grid">
+    <div class="tiles">
+      <div class="tile"><span>Facturado ${enPer()}</span><b>${millones(tot)}</b><small>${money(tot)} · ${filas.length} comprobantes</small></div>
+      <div class="tile"><span>IVA (débito fiscal)</span><b>${millones(iva)}</b><small>${money(iva)}</small></div>
+      <div class="tile"><span>Factura B · Factura A</span><b>${cuenta("Factura B").length} · ${cuenta("Factura A").length}</b><small>${money(suma("Factura B"))} · ${money(suma("Factura A"))}</small></div>
+      <div class="tile${fallas.length ? " alerta" : ""}"><span>Notas de crédito · fallas</span><b>${cuenta("NC A").length + cuenta("NC B").length} · ${fallas.length}</b><small>${fallas.length ? "fallas: mirá abajo" : "sin fallas"}</small></div>
+    </div>
+    <div class="card"><h3><span>Comprobantes</span><label class="check" style="font-weight:400"><input type="checkbox" id="faProd"${faProd ? " checked" : ""}> Solo reales${prueba ? ` (hay ${prueba} de prueba)` : ""}</label></h3>
+      <p class="note">Solo lo facturado desde DA BOX (punto de venta 00005). Lo que se factura en Don Gestión no aparece acá. Las notas de crédito restan.</p>
+      ${filas.length ? `<div class="tw"><table><tr><th>Fecha</th><th>Sucursal</th><th>Comprobante</th><th>Cliente</th><th class="r">Total</th><th>Cajero</th><th>ARCA</th></tr>${filas.map(fila).join("")}</table></div>`
+        : `<div class="empty">🧾 ${F.hay ? "No hay facturas " + enPer() + (suc !== "TODAS" ? " en " + sucNom(suc) : "") : "Todavía no hay facturas emitidas desde DA BOX"}.</div>`}</div>
+    ${fallas.length ? `<div class="card"><h3>⚠️ Fallas de la caja</h3><p class="note">Lo que ARCA rechazó o no respondió. Si quedó en cola, la caja reintenta sola; si fue rechazada, hay que facturarla de nuevo (o en Don Gestión).</p>
+      <div class="tw"><table><tr><th>Fecha</th><th>Sucursal</th><th>Cajero</th><th>Venta</th><th>Qué pasó</th></tr>${fallas.map(x => `<tr><td class="num">${fechaHM(x[0])}</td><td>${sucTag(x[1])}</td><td>${esc(x[2])}</td><td class="m">${esc(x[3])}</td><td>${esc(x[4])}</td></tr>`).join("")}</table></div></div>` : ""}
+  </div>`;
+  $("#faProd").onchange = e => { faProd = e.target.checked; rFacturas(); };
+}
+
+/* =====================================================================
    7b. PRECIOS — cambiar el precio (o el combo) de un producto del Catálogo, de a uno.
        Usa lo que ya tiene la planilla: accion=precios (lista) y precio-editar (cambia + registra en "Cambios de precio").
        En el precio se pueden escribir cuentas: 4500*2,13 · 4500x2.13 · +10% · -5%  → redondea a $50.
@@ -1846,7 +1883,12 @@ function datosDemo(){
   C2.forEach((c, i) => [SUCS[i % 4], SUCS[(i+1) % 4]].forEach(s => { const v = Math.round(3e5 + rnd()*9e5), pr = 8 + rnd()*6, pc = i === 4 && s === SUCS[0] ? pr*2.1 : pr*(.6 + rnd()*.8);
     control.genericos.push([c, s, v, Math.round(v*pc/100), pc, pr, Math.round(rnd()*(pc > pr*1.5 ? 25 : 6)), pc > pr*1.5 ? ["genérico alto"] : []]); }));
   control.transfSinBanco.push(["Luka", "MORENO", 2, 18500], ["Mica", "SOMISA", 1, 7200]);
-  return {rol:"admin", version:SCRIPT_ESPERADO, faltan:[], dias, generado:ahora, r, secciones:["vivo","ventas","mensual","cierres","sobres","cobros","control","productos","precios"], cobros, control, sinCierre, sobres, cobrosCC, sinFacturar,
+  const facturas = {hay:true, fallas:[[ahora - 5400e3, "FALCON", "Delfi", "FAL1-demo9", "ARCA no respondió: queda en cola"]], filas:[
+    [ahora - 3600e3, "FALCON", "Factura B", "00005-00000004", 5000, 4132.23, 867.77, "Consumidor final", "", "Joa", "FAL1-d1", "86518580057131", "prod", "caja", "28/12/2026"],
+    [ahora - 7200e3, "FALCON", "Factura A", "00005-00000001", 121000, 100000, 21000, "EMPRESA DE PRUEBA S.A.", "CUIT 30718519361", "Delfi", "FAL1-d2", "86518580057129", "prod", "caja", "28/12/2026"],
+    [ahora - 9000e3, "FALCON", "Factura B", "00005-00000003", 58467.36, 48320.13, 10147.23, "MUTUAL METALURGICA SAN NICOLAS", "CUIT 30560632718", "Joa", "FAL1-d3", "86518580057130", "prod", "caja", "28/12/2026"],
+    [ahora - 86400e3, "FALCON", "Factura B", "00005-00000001", 1000, 826.45, 173.55, "Consumidor final", "", "", "", "86518580057128", "prod", "prueba manual (arca-prod v1.0)", "28/12/2026"]]};
+  return {rol:"admin", version:SCRIPT_ESPERADO, faltan:[], dias, generado:ahora, r, facturas, secciones:["vivo","ventas","mensual","cierres","sobres","cobros","control","productos","facturas","precios"], cobros, control, sinCierre, sobres, cobrosCC, sinFacturar,
     vivo:[["FALCON","1","Celi","08:58",0,ahora-4e4],["FALCON","2","Joa","09:05",2,ahora-9e4],["MORENO","","Manu R","08:30",0,ahora-3e4],["NACION","","Delfi","09:00",0,ahora-36e5],["SOMISA","","Luka","13:30",0,ahora-2e4]],
     dia, horas:Object.values(horas), productos:prod, mensual, cierres};
 
