@@ -14,10 +14,7 @@
    PANEL · DA BOX                                                 v2.28
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores).
-   v2.28: 🏷️ 5y · Precios: alta en un paso · en la ＋ Tanda de altas el costo siempre se puede escribir (el de la factura, acepta 14500/50)
-          y usa la "Factura de…" de arriba (desc. / IVA / margen) → costo real → precio sugerido; al lado, chico, el de la lista ·
-          al sumar desde las listas el foco va al costo (Enter → precio → Enter → categoría) y la factura cambia al proveedor de esa lista ·
-          un código escaneado en el costo no se toma · Ctrl+F (Cmd+F) en Precios va al buscador (en el resto del panel, el del navegador).
+   v2.28: espera el script v3.70 (facturación, tanda 1) · el chip se pone rojo solo si el script es MÁS VIEJO que el esperado (no si es más nuevo).
    v2.27: versiones a la vista (script v3.69): arriba, al lado de ↻ Actualizar, "script v3.69 · panel v2.27"; en rojo si el script
           publicado no es el esperado o si le falta un archivo aparte (ej. controles.gs) · 🏦 Transferencias aclara hasta qué día se controla.
    v2.26: 💳 5x · Cobros venta por venta (script v3.68 + cruce.gs): cada cobro de Payway (archivo Cobros, sin filtro) contra las ventas
@@ -268,7 +265,7 @@ const REFRESCO_MIN = 5;                                      // se actualiza sol
    ===================================================================== */
 let D = null, dias = +leerLS("dias", 30) || 30, suc = "TODAS", tab = null, cargando = false, rango = null;   // rango: [desde, hasta] (yyyy-mm-dd) o null
 /* v2.18 · ⚡ el login trae solo lo liviano; 💳 Cobros y 🔍 Control (lo pesado: banco, QR, Payway) se piden al abrirlos */
-const PANEL_V = "2.28", SCRIPT_ESPERADO = "3.69";   // v2.27 · versiones a la vista: subir las dos al entregar una tanda
+const PANEL_V = "2.28", SCRIPT_ESPERADO = "3.70";   // v2.27 · versiones a la vista: subir las dos al entregar una tanda
 const PESADAS = ["cobros","control"], LIVIANAS = "vivo,ventas,mensual,cierres,sobres,productos";
 const ESPERA = {_tiempo: 90000, _sinReintento: 1};          // hasta 90 s, sin reintento automático (el reintento duplicaba el trabajo de la planilla)
 const perParams = () => rango ? {dias, desde:rango[0], hasta:rango[1]} : {dias};
@@ -286,12 +283,13 @@ async function actualizar(){
 }
 $("#aviso").addEventListener("click", e => { if(e.target.id === "bReint") actualizar(); });
 /* v2.27 · versiones a la vista (solo Encargado): gris = todo bien · rojo = falta publicar el script o le falta un archivo aparte */
+function verNum(s){ const [a, b] = String(s).split(".").map(Number); return (a || 0) * 1000 + (b || 0); }   // "3.70" → 3070 (no compara como texto)
 function verChip(){
   const el = $("#sVer"); if(!D || D.rol !== "admin"){ el.hidden = true; return; }
   const v = D.version, faltan = D.faltan || [];
   let txt = `script v${v || "?"} · panel v${PANEL_V}`, cls = "pill", tit = "Versión del script publicado y de esta página";
   if(!v){ txt = `script anterior a v${SCRIPT_ESPERADO} · panel v${PANEL_V}`; cls = "pill bad"; tit = `Falta publicar el script v${SCRIPT_ESPERADO} (Administrar implementaciones → ✏️ → Nueva versión)`; }
-  else if(v !== SCRIPT_ESPERADO){ cls = "pill bad"; tit = `Este panel espera el script v${SCRIPT_ESPERADO}: publicá la Nueva versión`; txt += ` (esperado v${SCRIPT_ESPERADO})`; }
+  else if(verNum(v) < verNum(SCRIPT_ESPERADO)){ cls = "pill bad"; tit = `Este panel espera el script v${SCRIPT_ESPERADO}: publicá la Nueva versión`; txt += ` (esperado v${SCRIPT_ESPERADO})`; }
   if(faltan.length){ cls = "pill bad"; txt = `⚠️ falta ${faltan.map(f => f + ".gs").join(", ")} · ` + txt; tit = "En el Apps Script falta un archivo aparte: lo que depende de él no anda (las ventas se guardan igual). Agregalo y publicá la Nueva versión"; }
   el.textContent = txt; el.className = cls; el.title = tit; el.hidden = false;
 }
@@ -1303,7 +1301,7 @@ async function rPrecios(){
     <div class="pr-tanda" id="prTanda" hidden></div>
     <div class="pr-tanda" id="prTandaC" hidden></div>
     <div id="prCondW"></div>
-    <p class="note">Buscá → escribí el <b>costo de la factura</b> (si es por bulto: <b>14500/50</b>) → el precio se calcula solo. O escribí el precio: número, <b>+10%</b>, <b>-5%</b>. Los cambios se juntan abajo: <b>💾 Guardar cambios</b> (Ctrl+Enter). <b>Ctrl+F</b>: al buscador. Las cajas los toman en hasta 30 min.</p>
+    <p class="note">Buscá → escribí el <b>costo de la factura</b> (si es por bulto: <b>14500/50</b>) → el precio se calcula solo. O escribí el precio: número, <b>+10%</b>, <b>-5%</b>. Los cambios se juntan abajo: <b>💾 Guardar cambios</b> (Ctrl+Enter). Las cajas los toman en hasta 30 min.</p>
     <div class="pr-busca"><input class="campo" id="prQ" autocomplete="off" spellcheck="false" placeholder="🔎 Nombre o código (ej: resma boreal)" value="${esc(prBusca)}"><span class="m" id="prN"></span></div>
     <div class="pr-etq" id="prEtq" hidden></div><div class="pr-etq-prev" id="prEtqPrev" hidden></div>
     <div class="tw"><table class="pr-t" id="prT"></table></div><div class="pr-barra" id="prBarra" hidden></div><div class="pr-prov" id="prProv" hidden></div></div>
@@ -1530,24 +1528,16 @@ function pvCargar(){
    (accion=producto-nuevo, la misma de siempre) y deja en la tanda solo los que dieron error, con el motivo.
    🔒 La tanda vive solo en esta pestaña (los costos no quedan guardados en el navegador). */
 let tanda = [], tGuardando = false;
-const tSug = r => { const f = tFactU(r); if(f > 0){ prCondIni(); const v = f * (r.multT || prCond.mult || 2.13), red = prCond.red || REDONDEO; return v < red * 2 ? Math.max(10, Math.round(v / 10) * 10) : Math.round(v / red) * red; }   // v2.28
-  if(!(r.costoB > 0)) return 0; const v = r.costoB / (r.unid || 1) * (r.multT || r.mult || 2.13), red = r.red || REDONDEO;
+const tSug = r => { if(!(r.costoB > 0)) return 0; const v = r.costoB / (r.unid || 1) * (r.mult || 2.13), red = r.red || REDONDEO;
   return v < red * 2 ? Math.max(10, Math.round(v / 10) * 10) : Math.round(v / red) * red; };   // barato: redondea a $ 10 (si no, daba $ 0)
-const tCostoL = r => r.costoB > 0 ? Math.round(r.costoB / (r.unid || 1) * 100) / 100 : 0;      // costo de la lista del proveedor, por unidad
-/* v2.28 · 5y: costo de la factura escrito en la tanda (como en Precios: 14500/50). Sin "/n" se divide por Unid.
-   Pasa por la "Factura de…" de arriba (− desc. + IVA/recargo) y pisa al de la lista */
-const tFactU = r => { const t = String(r.costoF || "").trim(); if(!t) return 0; prCondIni();
-  const b = /\/\s*\d+\s*$/.test(t) ? prCostoF(t) : prCostoF(t) / (r.unid || 1);
-  return b > 0 ? Math.round(b * (1 - prCond.desc / 100) * (1 + prCond.rec / 100) * 100) / 100 : 0; };
-const tCostoU = r => tFactU(r) || tCostoL(r);
-const ES_CODIGO = v => /^\d{8,14}$/.test(String(v || "").replace(/\s/g, ""));   // v2.28 · un EAN escaneado en un campo de plata no se toma (regla de la caja v3.58)
+const tCostoU = r => r.costoB > 0 ? Math.round(r.costoB / (r.unid || 1) * 100) / 100 : 0;
 function tAgregar(x){
   if(x.ean && tanda.some(r => r.alt && r.alt === x.ean)) return false;                    // ya está en la tanda
   const r = {nom: x.nom || "", cat: x.cat || tanda.at(-1)?.cat || "", unid: x.unid || 1, costoB: x.costoB || 0, mult: x.mult, red: x.red,
-             precio: "", manual: false, combo: "", alt: x.ean || "", prov: x.prov || "", costoF: "", err: ""};
+             precio: "", manual: false, combo: "", alt: x.ean || "", prov: x.prov || "", err: ""};
   tanda.push(r); return true;
 }
-function tRender(foco, campo){
+function tRender(foco){
   const el = $("#prTanda"); if(!el) return;
   if(!tanda.length){ el.hidden = true; el.innerHTML = ""; return; }
   const cats = prCats(), opt = sel => `<option value="">Elegí…</option>` + cats.map(c => `<option value="${esc(c)}" ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join("");
@@ -1561,8 +1551,8 @@ function tRender(foco, campo){
       <td><input class="campo" data-f="nom" value="${esc(r.nom)}" maxlength="120"><small class="m">${r.prov ? esc(r.prov) : "a mano"}${r.err ? ` · <b class="dif-mal">${esc(r.err)}</b>` : ""}</small></td>
       <td><select class="campo" data-f="cat">${opt(r.cat)}</select></td>
       <td class="r"><input class="campo num t-u" data-f="unid" value="${r.unid}" inputmode="numeric"></td>
-      <td class="r"><input class="campo num t-cf" data-f="costoF" value="${esc(r.costoF || "")}" placeholder="factura" inputmode="decimal" autocomplete="off" title="El de la factura en papel. Si viene por bulto: 14500/50">
-        <small class="m">${tFactU(r) > 0 ? `real <b>${money(cu)}</b>` : cu > 0 ? `<b>${money(cu)}</b> c/u` : ""}${r.costoB > 0 ? `${cu > 0 ? " · " : ""}lista ${esc(r.prov || "")} ${money(tCostoL(r))}` : ""}</small></td>
+      <td class="r">${r.costoB > 0 ? `<b>${money(cu)}</b>${r.unid > 1 ? `<small class="m">bulto ${money(Math.round(r.costoB))} ÷ ${r.unid}</small>` : `<small class="m">c/u</small>`}`
+        : `<input class="campo num t-u" data-f="costoB" placeholder="costo" inputmode="decimal">`}</td>
       <td><input class="campo num t-p" data-f="precio" value="${esc(r.precio)}" placeholder="${tSug(r) || "precio"}" inputmode="decimal">
         <small class="${x && x < 1.5 ? "dif-mal" : "m"}">${pv && pv.cuenta ? "= " + money(pv.v) + " · " : !r.precio && tSug(r) ? "sugerido · " : ""}${x ? "×" + x.toFixed(2).replace(".", ",") : ""}</small></td>
       <td><input class="campo t-c" data-f="combo" value="${esc(r.combo)}" placeholder="—"></td>
@@ -1571,17 +1561,16 @@ function tRender(foco, campo){
     <div class="acc"><span class="m">Precio vacío = el sugerido (costo por unidad × margen del proveedor). Acepta cuentas: 4500*2,13. Las cajas los ven en hasta 30 min.</span>
       <button class="btn sm" id="tVaciar" type="button">Vaciar</button><button class="btn sm" id="tVacia" type="button">＋ Fila vacía</button>
       <button class="btn primary" id="tGuardar" type="button">💾 Guardar ${tanda.length === 1 ? "1 producto" : `los ${tanda.length}`} en el Catálogo</button></div>`;
-  if(foco != null){ const f = el.querySelector(`tr[data-t="${foco}"] [data-f="${campo || "nom"}"]`); if(f){ f.focus(); if(f.select) f.select(); } }
+  if(foco != null){ const f = el.querySelector(`tr[data-t="${foco}"] [data-f="nom"]`); if(f){ f.focus(); f.select(); } }
 }
 function tCampo(e){
   const tr = e.target.closest("tr[data-t]"), f = e.target.dataset.f; if(!tr || !f) return;
   const r = tanda[+tr.dataset.t]; if(!r) return; let v = e.target.value;
   if(f === "unid") v = Math.max(1, Math.round(Number(String(v).replace(/\D/g, "")) || 1));
-  if(f === "costoF" && ES_CODIGO(v)){ if(e.type === "change"){ r.costoF = r.costoFok || ""; e.target.value = r.costoF; LA.toast("¿Escaneaste un código? En el costo no se toma: escaneá en el buscador", 4500); } return; }   // v2.28
-  if(f === "costoF" && e.type === "change") r.costoFok = v;                               // el último costo confirmado (para volver si llega un escaneo)
+  if(f === "costoB"){ const c = prEval(v, 0); v = c ? c.v : 0; }
   if(f === "precio") r.manual = !!String(v).trim();
   r[f] = v; r.err = "";
-  if(e.type === "change" && ["unid", "costoF", "precio", "cat"].includes(f)) tRender();   // recalcula costo/precio/margen al salir del campo
+  if(e.type === "change" && ["unid", "costoB", "precio", "cat"].includes(f)) tRender();   // recalcula costo/precio/margen al salir del campo
 }
 async function tGuardar(){
   if(tGuardando) return;
@@ -1712,7 +1701,7 @@ function prProv(){
     const codsCat = new Set((prCat || []).flatMap(p => [p.cod, ...String(p.alt || "").split(/[\s,;|]+/)]).map(c => String(c).replace(/^0+/, "")).filter(c => c.length >= 7));
     const res = []; for(let j = 0; j < pvD.items.length && res.length < 200; j++) if(w.every(x => pvD.k[j].includes(x))) res.push(j);
     const l = res.sort((a, b) => pvD.items[a][2].length - pvD.items[b][2].length).slice(0, 15).map(j => { const it = pvD.items[j], c = pvCosto(it), pc = pvD.provs[it[0]] || {};
-      return {nom: it[2], cod: it[1], ean: String(it[4] || ""), pi: it[0], prov: c.prov, v: c.v, n: c.n, mult: pc.mult, red: pc.red, sug: c.sug, sugU: c.sugU, ya: it[4] && codsCat.has(String(it[4]).replace(/^0+/, ""))}; });
+      return {nom: it[2], cod: it[1], ean: String(it[4] || ""), prov: c.prov, v: c.v, n: c.n, mult: pc.mult, red: pc.red, sug: c.sug, sugU: c.sugU, ya: it[4] && codsCat.has(String(it[4]).replace(/^0+/, ""))}; });
     prProv.l = l; el.hidden = !l.length;
     const nuevos = l.filter(x => !x.ya).length;
     el.innerHTML = `<h4><span>💲 En las listas de proveedores (${res.length >= 200 ? "200+" : res.length})</span>${nuevos > 1 ? `<button class="btn sm" type="button" id="prTodos">＋ Los ${nuevos} a la tanda</button>` : ""}</h4>` + l.map((x, i) => `<div class="it"><span>${esc(x.nom)}<span class="m">${esc(x.prov)} · ${esc(x.cod)}${x.ean ? " · EAN " + esc(x.ean) : ""} · costo ${x.n > 1 ? `${money(Math.round(x.v))} el bulto de ${x.n} → <b>${money(Math.round(x.v / x.n))} c/u</b>` : money(Math.round(x.v))}</span></span>
@@ -1723,7 +1712,7 @@ const prNumCond = v => { const x = Number(String(v).replace(",", ".")); return i
 $("#s-precios").addEventListener("input", e => {
   const t = e.target;
   if(t.id === "prQ"){ prBusca = t.value; prTabla(); return; }
-  if(["pcDesc", "pcRec", "pcMult"].includes(t.id)){ const k = {pcDesc:"desc", pcRec:"rec", pcMult:"mult"}[t.id]; prCond[k] = prNumCond(t.value) || (k === "mult" ? 2.13 : 0); prConfGrande = false; (prTabla.l || []).forEach((p, i) => prFila(i)); if(tanda.some(r => r.costoF)) tRender(); return; }
+  if(["pcDesc", "pcRec", "pcMult"].includes(t.id)){ const k = {pcDesc:"desc", pcRec:"rec", pcMult:"mult"}[t.id]; prCond[k] = prNumCond(t.value) || (k === "mult" ? 2.13 : 0); prConfGrande = false; (prTabla.l || []).forEach((p, i) => prFila(i)); return; }
   if(t.classList.contains("inp-cf")){ prSet(+t.dataset.cf, "costoF", t.value); return prFila(+t.dataset.cf); }
   if(t.classList.contains("inp-p")){ const m = prSet(+t.dataset.i, "manualP", !!t.value.trim()); if(m) m.precio = t.value; t.classList.remove("sug"); return prFila(+t.dataset.i); }
   if(t.classList.contains("inp-c")){ prSet(+t.dataset.c, "combo", t.value); const tr = $(`#prT tr[data-i="${t.dataset.c}"]`); if(tr) tr.classList.toggle("mod", prCambia(prK(prTabla.l[+t.dataset.c]))); return prBarra(); }
@@ -1734,7 +1723,7 @@ $("#s-precios").addEventListener("change", e => {
   const t = e.target;
   if(t.id === "pcProv"){ const j = +t.value, pr = (pvD && pvD.provs) || [], c = pr[j];
     prCond = c ? {prov:j, desc:c.desc || 0, rec:c.rec || 0, mult:c.mult || 2.13, red:c.red || REDONDEO} : {prov:-1, desc:0, rec:21, mult:2.13, red:REDONDEO};
-    guardarLS("prProv", String(j)); prConfGrande = false; $("#prCondW").innerHTML = prCondBar(); (prTabla.l || []).forEach((p, i) => prFila(i)); if(tanda.some(r => r.costoF)) tRender(); return; }
+    guardarLS("prProv", String(j)); prConfGrande = false; $("#prCondW").innerHTML = prCondBar(); (prTabla.l || []).forEach((p, i) => prFila(i)); return; }
   if(t.classList.contains("inp-cat")){ prSet(+t.dataset.k, "cat", t.value); return prBarra(); }
   if(t.id === "etqTam"){ prEtqTam = t.value; guardarLS("etqTam", t.value); if(prEtqVer) prEtqPrev(); return; }   // v2.19
 });
@@ -1750,21 +1739,12 @@ $("#s-precios").addEventListener("keydown", e => {
     ta.value = l.concat(c).join(", "); ta.dispatchEvent(new Event("input", {bubbles:true})); return; }
   if((t.dataset.f === "alt" || t.classList.contains("inp-a")) && e.key === "Enter"){   // lector de códigos: su Enter = "otro código", no guardar
     e.preventDefault(); if(t.value.trim() && !/,\s*$/.test(t.value)){ t.value = t.value.trim() + ", "; t.dispatchEvent(new Event("input", {bubbles:true})); } return; }
-  if(t.closest("#prTanda")){ if(e.key === "Enter" && t.dataset.f !== "alt"){ e.preventDefault(); const tr = t.closest("tr[data-t]"), sig = {costoF: "precio", precio: "cat"}[t.dataset.f];
-      t.dispatchEvent(new Event("change", {bubbles:true}));
-      if(tr && sig){ const n = $(`#prTanda tr[data-t="${tr.dataset.t}"] [data-f="${sig}"]`); if(n){ n.focus(); if(n.select) n.select(); } } }   // v2.28 · 5y: costo → precio → categoría
-    return; }   // Enter = recalcular (guardar es con el botón)
+  if(t.closest("#prTanda")){ if(e.key === "Enter" && t.dataset.f !== "alt"){ e.preventDefault(); t.dispatchEvent(new Event("change", {bubbles:true})); } return; }   // Enter = recalcular (guardar es con el botón)
   const cf = t.classList.contains("inp-cf"), ip = t.classList.contains("inp-p"); if(!cf && !ip) return;
   const i = +(cf ? t.dataset.cf : t.dataset.i), cls = cf ? "inp-cf" : "inp-p", ir = d => { const n = $(`#prT tr[data-i="${i + d}"] .${cls}`); if(n){ e.preventDefault(); n.focus(); n.select(); } };
   if(e.key === "Enter"){ e.preventDefault(); if(cf){ const n = $(`#prT tr[data-i="${i}"] .inp-p`); n.focus(); n.select(); } else { const q = $("#prQ"); q.focus(); q.select(); } return; }   // costo → precio → buscar el próximo
   if(e.key === "Escape"){ e.preventDefault(); const q = $("#prQ"); q.focus(); q.select(); }
   if(e.key === "ArrowDown") ir(1); if(e.key === "ArrowUp") ir(-1);
-});
-/* v2.28 · 5y: Ctrl+F (Cmd+F) en 🏷️ Precios → buscador del Catálogo, con lo escrito seleccionado (para escanear encima). En otra sección, el del navegador */
-document.addEventListener("keydown", e => {
-  if(!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== "f") return;
-  const S = $("#s-precios"), q = $("#prQ"); if(!S || S.hidden || !q) return;
-  e.preventDefault(); q.focus(); q.select();
 });
 window.addEventListener("beforeunload", e => { if(prPendientes()){ e.preventDefault(); e.returnValue = ""; } });   // aviso: cambios / tandas sin guardar
 $("#s-precios").addEventListener("click", async e => {
@@ -1798,14 +1778,11 @@ $("#s-precios").addEventListener("click", async e => {
   if(e.target.id === "tGuardar") return tGuardar();
   if(e.target.id === "tCatOk"){ const c = $("#tCat").value; if(!c) return LA.toast("Elegí la categoría"); tanda.forEach(r => { r.cat = c; r.err = ""; }); return tRender(); }
   if(e.target.id === "tMulOk"){ const m = Number(String($("#tMul").value).replace(",", ".")); if(!(m > 0)) return LA.toast("Poné el margen (ej. 2,13)");
-    tanda.forEach(r => { if(tCostoU(r) > 0){ r.multT = m; r.precio = ""; r.manual = false; } }); return tRender(); }
+    tanda.forEach(r => { if(r.costoB > 0){ r.mult = m; r.precio = ""; r.manual = false; } }); return tRender(); }
   const tx = e.target.closest("[data-tx]"); if(tx){ tanda.splice(+tx.dataset.tx, 1); return tRender(); }
   if(e.target.id === "prTodos"){ let n = 0; (prProv.l || []).filter(x => !x.ya).forEach(x => { if(tAgregar(deLista(x))) n++; }); tRender(); return LA.toast(n ? `＋ ${n} a la tanda` : "Ya estaban en la tanda"); }
   const ca = e.target.closest("[data-cargar]"); if(ca){ const x = prProv.l[+ca.dataset.cargar]; if(!x) return;
-    if(!tAgregar(deLista(x))) return LA.toast("Ya está en la tanda"); ca.textContent = "✓ en la tanda"; ca.disabled = true;
-    const pc = pvD && pvD.provs && pvD.provs[x.pi];                                         // v2.28 · 5y: la factura pasa a ser de ese proveedor
-    if(pc && prCond && prCond.prov !== x.pi){ prCond = {prov:x.pi, desc:pc.desc || 0, rec:pc.rec || 0, mult:pc.mult || 2.13, red:pc.red || REDONDEO}; guardarLS("prProv", String(x.pi)); $("#prCondW").innerHTML = prCondBar(); (prTabla.l || []).forEach((p, i) => prFila(i)); LA.toast(`Factura de ${pc.nombre}`); }
-    return tRender(tanda.length - 1, "costoF"); }
+    if(!tAgregar(deLista(x))) return LA.toast("Ya está en la tanda"); ca.textContent = "✓ en la tanda"; ca.disabled = true; return tRender(); }
   if(e.target.id === "prRec"){ try{ await prCargar(true); prTabla(); prHist(); LA.toast("Catálogo actualizado"); }catch(x){ LA.toast(LA.ERR[x] || "No se pudo leer el catálogo"); } return; }
   const u = e.target.closest("[data-un]"); if(!u) return;
   const c = prCambios[+u.dataset.un], p = prCat.find(x => x.cod === c[3] && x.nombre === c[4]) || prCat.find(x => x.cod === c[3]);
