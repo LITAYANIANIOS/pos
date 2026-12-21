@@ -497,7 +497,7 @@ function showTab(t){
   Object.keys(TABS).forEach(x => $("#tab-"+x).hidden = x !== t);
   $("#titulo").innerHTML = `<i class="emo">${TABS[t][0]}</i>${TABS[t][1]}`;
   if(t==="venta"){ focusQ(); setTimeout(altoCarrito, 0); } if(t==="catalogo"){ renderCatalogo(); $("#cq").focus(); } if(t==="copias"){ renderCopias(); $("#cpPag").focus(); } if(t==="kiosco"){ calcKiosco(); $("#kCosto").focus(); } if(t==="ventas") cargarRemotas(); if(t==="ventas") renderVentas(); if(t==="ctacte"){ renderCC(); $("#ccQ").focus(); } if(t==="presu"){ renderPresu(); $("#pq").focus(); }
-  renderEtqBar(); if(t==="presu"){ cargarPlantillas(); pedCargar(); }   // v3.92 if(t==="cierre") renderCierre(); if(t==="ajustes") renderAjustes();
+  renderEtqBar(); if(t==="presu"){ cargarPlantillas(); pedCargar(); } if(t==="cierre") renderCierre(); if(t==="ajustes") renderAjustes();   // v3.92b: arreglo (el cierre no se actualizaba al entrar)
   $("#bIrCierre").hidden = t !== "venta"; $("#bVolverVenta").hidden = t !== "cierre"; $("#bGasto").hidden = !["venta","cierre"].includes(t);   // el cierre se abre desde Venta y vuelve a Venta
 }
 
