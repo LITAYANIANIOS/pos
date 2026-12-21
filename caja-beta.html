@@ -159,6 +159,11 @@
 <section id="tab-presu" hidden>
   <div class="venta">
     <div class="col-izq">
+    <div class="card pr-foto" id="prFoto" tabindex="0" aria-label="Foto de la lista: arrastrala o pegala con Ctrl+V">   <!-- v3.95: primera de la columna, fija al bajar · v3.94 · 📷 solo en esta pantalla, no se guarda -->
+      <div class="pr-foto-v" id="prFotoV" hidden><img id="prFotoI" alt="Foto de la lista"><span class="pr-foto-bt"><button class="btn sm" id="prFotoM" type="button" title="Achicar la foto sin perderla">– Minimizar</button><button class="btn sm" id="prFotoX" type="button" title="Sacar la foto (hay que volver a pegarla)">✕ Quitar</button></span></div>
+      <button class="calc-h" id="prFotoB" type="button" hidden><span>📷 Foto de la lista <small class="note">· minimizada</small></span><span class="fl">▸ Ver</span></button>   <!-- v3.95 -->
+      <label class="pr-foto-e" id="prFotoE">📷 <b>Foto de la lista</b><small>Arrastrala acá o pegala con <kbd>Ctrl</kbd>+<kbd>V</kbd> · o tocá para elegirla</small><input type="file" id="prFotoF" accept="image/*" hidden></label>
+    </div>
     <div class="card calc">                                                               <!-- v3.83 -->
       <button class="calc-h" id="prPed" type="button"><span>📥 Llegó un pedido <small class="note">· primer paso: nombre y teléfono</small></span><span class="fl">＋</span></button>
       <div class="pr-ped" id="prPedBox" hidden><b>📥 Por presupuestar</b> <span class="pill" id="prPedN" hidden>0</span> <small class="note">por orden de llegada · todas las PC</small><ul class="pr-guard" id="prPedL"></ul><button class="pr-ped-m" id="prPedM" type="button" hidden></button></div>   <!-- v3.94 -->
@@ -175,19 +180,13 @@
       <div class="pr-bus" id="prBusBox" hidden><input id="prBus" autocomplete="off" spellcheck="false" placeholder="Buscar en todas las sucursales: nombre, teléfono o escuela"><button class="btn sm" id="prBusBtn">🔎 Buscar</button></div>
       <ul class="pr-guard" id="prRemoto" hidden></ul>
     </div>
-    <div class="card pr-foto" id="prFoto" tabindex="0" aria-label="Foto de la lista: arrastrala o pegala con Ctrl+V">   <!-- v3.95: última de la columna, fija al bajar · v3.94 · 📷 solo en esta pantalla, no se guarda -->
-      <div class="pr-foto-v" id="prFotoV" hidden><img id="prFotoI" alt="Foto de la lista"><button class="btn sm" id="prFotoX" type="button">✕ Quitar foto</button></div>
-      <label class="pr-foto-e" id="prFotoE">📷 <b>Foto de la lista</b><small>Arrastrala acá o pegala con <kbd>Ctrl</kbd>+<kbd>V</kbd> · o tocá para elegirla</small><input type="file" id="prFotoF" accept="image/*" hidden></label>
-    </div>
     </div>
 
     <div class="card">
       <div class="order-h"><div class="badge y">📝</div><div><b>Presupuesto</b><small class="nev">no es venta</small><span id="prCount">Sin productos</span></div><div class="seg pr-tipo pr-tipo-h" id="prTipo" role="group" aria-label="Tipo de presupuesto"><button type="button" data-t="lista" aria-pressed="true">📚 Lista escolar</button><button type="button" data-t="comun" aria-pressed="false">📝 Común</button></div>   <!-- v3.90 --><button class="btn sm solo-lista" id="prOtra" title="Otra lista para el mismo cliente">＋ Otra lista</button><button class="btn sm solo-lista" id="prPlantG" type="button" hidden title="Guardar como plantilla de esa escuela y sala" aria-label="Guardar como plantilla">📚</button><button class="btn sm" id="prGuardarB" hidden title="Guardar en esta PC y en la planilla">💾 Guardar</button><button class="btn sm" id="prNuevo">＋ Nuevo</button></div>
       <div class="pr-aviso pr-seg" id="prSeguir" hidden></div>
       <div class="pr-aviso pr-est" id="prEst" hidden></div>
-      <div class="form2 pr-datos">   <!-- v3.95: los 4 datos en una fila, arriba del presupuesto -->
-        <label>Cliente <input id="prCli" list="prCliL" autocomplete="off" spellcheck="false" placeholder="Ej: Laura Gómez"><small class="pr-hint" id="prCliD" hidden></small></label>
-        <label>Teléfono <input id="prTel" inputmode="tel" autocomplete="off" placeholder="Ej: 336 4123456"><small class="pr-hint" id="prCliH" hidden></small></label>
+      <div class="form2 pr-datos solo-lista">   <!-- v3.95: escuela y sala arriba: con eso aparece la plantilla y se copia la foto -->
         <label class="solo-lista">Escuela <input id="prEsc" list="prEscL" autocomplete="off" spellcheck="false" placeholder="Ej: San José"></label>
         <label class="solo-lista">Sala / grado <input id="prSala" list="prSalaL" autocomplete="off" spellcheck="false" placeholder="Ej: Sala de 4" title="Sala 3 = 1ª sección · 4 = 2ª · 5 = 3ª"></label>
       </div>
@@ -204,6 +203,10 @@
       <div class="pr-desc">
         <label>💵 Efectivo <span class="solo-lista">−<input id="prDE" inputmode="decimal" autocomplete="off" placeholder="0">%</span><span class="solo-comun" id="prDEc"></span></label><b id="prEfe">—</b>
         <label>🏦 Transferencia <span class="solo-lista">−<input id="prDT" inputmode="decimal" autocomplete="off" placeholder="0">%</span><span class="solo-comun" id="prDTc"></span></label><b id="prTra">—</b>
+      </div>
+      <div class="form2 pr-quien">   <!-- v3.95: ¿para quién? va al final: primero se convierte la foto en presupuesto -->
+        <label>Cliente <input id="prCli" list="prCliL" autocomplete="off" spellcheck="false" placeholder="Ej: Laura Gómez"><small class="pr-hint" id="prCliD" hidden></small></label>
+        <label>Teléfono <input id="prTel" inputmode="tel" autocomplete="off" placeholder="Ej: 336 4123456"><small class="pr-hint" id="prCliH" hidden></small></label>
       </div>
       <details class="pr-mas" id="prMas"><summary><span>Más datos</span> <small class="note" id="prMasS"></small></summary>   <!-- v3.94 -->
       <div class="form2">
