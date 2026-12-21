@@ -10,12 +10,13 @@ let filtro = "todas";
    Cambiar el medio, solo en la PC donde se hizo la venta. Si la otra PC anuló una venta de esta, acá se marca anulada. */
 let remotas = [];
 async function cargarRemotas(){
-  if(DEMO || !cfg.url || (PCS_POR_SUC[cfg.suc] || 1) < 2){ remotas = []; return; }
+  if(DEMO || !cfg.url || ((PCS_POR_SUC[cfg.suc] || 1) < 2 && !BETA)){ remotas = []; return; }
   try{
-    const r = await api("ventasSuc", {sucursal:cfg.suc, pc:cfg.pc||""}); if(!r || r.error || !Array.isArray(r.ventas)) return;   // script anterior a v3.32
+    const r = await api("ventasSuc", {sucursal:cfg.suc, pc:BETA ? "-beta-" : (cfg.pc||"")});   // v3.93c: la beta trae TODAS las de la sucursal (también las de caja-rápida de esta misma PC) para poder facturarlas if(!r || r.error || !Array.isArray(r.ventas)) return;   // script anterior a v3.32
     remotas = r.ventas.map(v => { const m = String(v.descTxt || "").match(/^(\S+)\s+([\d.,]*)%(?:\s*·\s*(.*))?/);   // v3.57: lo necesario para el ticket
       return {...v, remota:true, fecha:ymd(new Date(v.ts)), sucursal:cfg.suc, ...(m ? {descTipo:m[1], descPct:m[2], descMotivo:m[3] || ""} : {}),
-        items:(v.items || []).map(i => ({...i, precio: i.precio || (i.cant ? Math.round((i.sub || 0) / i.cant) : 0)}))}; });
+        items:(v.items || []).map(i => ({...i, precio: i.precio || (i.cant ? Math.round((i.sub || 0) / i.cant) : 0)}))}; })
+      .filter(v => !sales.some(s => s.id === v.id));                     // v3.93c: las de esta beta ya están (no repetir)
     let cambio = false; (r.anuladas || []).forEach(id => { const s = sales.find(x => x.id === id); if(s && !s.anulada){ s.anulada = true; cambio = true; } });
     if(cambio) guardar("sales", sales);
     if(!$("#tab-ventas").hidden) renderVentas();
@@ -29,7 +30,7 @@ function renderVentas(){
   const cuenta = k => todas.filter(s => k==="todas" || usaMedio(s, k)).length;
   $("#filtros").innerHTML = [["todas","Todas"], ...MEDIOS.map(m => [m.k, m.l])].map(([k,l]) => `<button data-f="${k}" aria-pressed="${k===filtro}">${l} · ${cuenta(k)}</button>`).join("");
   const lista = todas.filter(s => filtro==="todas" || usaMedio(s, filtro));
-  const estado = s => s.anulada ? `<span class="pill bad">Anulada</span>` : s.remota ? `<span class="pill">otra PC</span>` : pend.has(s.id) ? `<span class="pill warn">Sin enviar</span>` : cfg.url ? `<span class="pill ok">Enviada</span>` : "";
+  const estado = s => s.anulada ? `<span class="pill bad">Anulada</span>` : s.remota ? `<span class="pill">${BETA && (s.pc || "") === (cfg.pc || "") ? "caja rápida" : "otra PC"}</span>` : pend.has(s.id) ? `<span class="pill warn">Sin enviar</span>` : cfg.url ? `<span class="pill ok">Enviada</span>` : "";
   $("#gridV").innerHTML = lista.map(s => {
     const its = s.items.slice(0,4).map(i => `<div class="l"><span>${i.cant!=1 ? i.cant+" × " : ""}${esc(i.nombre)}</span><span>${money(i.sub != null ? i.sub : subt(i))}</span></div>`).join("");
     const mas = s.items.length > 4 ? `<div class="mas">+${s.items.length-4} más</div>` : "";
@@ -37,7 +38,7 @@ function renderVentas(){
       <div class="order-h" style="padding:0;border:0"><div class="badge">${esc(nro(s))}</div><div><b>${esc(medioVenta(s))}</b>${s.medioOrig ? `<span class="antes">antes ${esc(medioL(s.medioOrig))}</span>` : ""}<span>${s.hora} · ${esc(s.cajero)}${s.cliente ? " · 📒 " + esc(s.cliente) : ""}</span></div>${estado(s)}</div>
       <div class="its">${its}${mas}${s.desc ? `<div class="l"><span>Descuento ${esc(descVenta(s))} ${descPctTxt(s)}</span><span>−${money(s.desc)}</span></div>` : ""}</div>
       <div class="vt"><span>Total</span><b>${money(s.total)}</b></div>
-      <div class="bar2">${s.remota ? `<span class="pc-tag">PC ${esc(s.pc || "?")}</span>` : ""}<button class="btn soft sm" data-tk="${esc(s.id)}">Ticket</button>${s.anulada || s.ts <= c ? "" : `${s.remota ? "" : `<button class="btn sm" data-md="${esc(s.id)}">Cambiar medio</button>`}<button class="btn danger sm" data-an="${esc(s.id)}">Anular</button>`}</div>
+      <div class="bar2">${s.remota && s.pc ? `<span class="pc-tag">PC ${esc(s.pc)}</span>` : ""}<button class="btn soft sm" data-tk="${esc(s.id)}">Ticket</button>${s.anulada || s.ts <= c ? "" : `${s.remota ? "" : `<button class="btn sm" data-md="${esc(s.id)}">Cambiar medio</button>`}<button class="btn danger sm" data-an="${esc(s.id)}">Anular</button>`}</div>
     </div>`; }).join("") || `<div class="empty">🌱 Todavía no hay ventas hoy.</div>`;
 }
 $("#gridV").addEventListener("click", e => {
