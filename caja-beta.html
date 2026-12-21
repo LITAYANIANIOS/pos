@@ -172,7 +172,7 @@
       <button class="calc-h" id="prAV" type="button"><span>📋 Para avisar hoy <small class="note">· WhatsApp pendientes</small></span><span class="pill" id="prAVN" hidden>0</span><span class="fl">›</span></button>
     </div>
     <div class="card calc">                                                               <!-- v3.78 -->
-      <button class="calc-h" id="prTP" type="button"><span>📦 Total a preparar <small class="note">· todas las listas señadas sin armar</small></span><span class="fl">›</span></button>
+      <button class="calc-h" id="prTP" type="button"><span>📦 Por armar <small class="note">· listas señadas, la más vieja primero</small></span><span class="fl">›</span></button>
     </div>
     <div class="card calc">
       <button class="calc-h" id="prGToggle" aria-expanded="false"><span>📂 Guardados en esta PC</span><span class="pill" id="prGN">0</span><span class="fl" id="prGFl">▸</span></button>
@@ -586,10 +586,21 @@
 <!-- v3.78 · 📦 total a preparar -->
 <div class="overlay" id="tpOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tpTit" style="max-width:720px">
-    <h2 id="tpTit">📦 Total a preparar</h2>
+    <h2 id="tpTit">📦 Por armar</h2>
     <p class="note" id="tpInfo"></p>
-    <div class="tp-tabla" id="tpTabla"></div>
-    <div class="bar2"><button class="btn" id="tpPrint" type="button">🖨️ Imprimir</button><button class="btn" id="tpClose" type="button">Cerrar <kbd>Esc</kbd></button></div>
+    <ul class="pr-guard tp-lis" id="tpLis"></ul>   <!-- v3.95: primero las listas, por orden de seña -->
+    <details class="pr-mas" id="tpTot"><summary><span>🛒 Total de productos</span> <small class="note">· para comprar o reponer</small></summary>
+    <div class="tp-tabla" id="tpTabla"></div></details>
+    <div class="bar2"><button class="btn" id="tpPrint" type="button">🖨️ Imprimir total</button><button class="btn" id="tpClose" type="button">Cerrar <kbd>Esc</kbd></button></div>
+  </div>
+</div>
+<!-- v3.95 · 💳 lista pagada entera antes de armarla (promos bancarias) -->
+<div class="overlay" id="llOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="llTit" style="max-width:560px">
+    <h2 id="llTit">📦 ¿Se lleva la lista ahora?</h2>
+    <p id="llTxt"></p>
+    <p class="note">Si la paga ahora para aprovechar una promo del banco y la retira después, elegí <b>No</b>: queda pagada en 📦 Por armar y al retirar no se cobra de nuevo.</p>
+    <div class="bar2"><button class="btn" id="llSi" type="button">✅ Sí, se la lleva ahora</button><button class="btn primary" id="llNo" type="button">💳 No: la paga y queda para armar</button></div>
   </div>
 </div>
 <!-- v3.74 · 📥 traer un presupuesto a la venta -->
