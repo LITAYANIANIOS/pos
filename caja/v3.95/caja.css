@@ -442,7 +442,7 @@ main{padding:28px 40px 48px;min-width:0;max-width:1400px}
 .pr-foto{padding:0;border:2px dashed var(--line);box-shadow:none;background:none}.pr-foto.sobre{border-color:var(--accent);background:var(--accent-soft)}
 .pr-foto-e{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px;cursor:pointer;color:var(--muted);font-size:13px;text-align:center}.pr-foto-e b{color:var(--ink);font-size:14px}
 .pr-foto-v{position:relative;padding:8px}.pr-foto-v img{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:var(--r-sm);cursor:zoom-in;background:var(--surface-2)}
-.pr-foto-v.gr img{max-height:none;cursor:zoom-out}.pr-foto-v #prFotoX{position:absolute;top:14px;right:14px}
+.pr-foto-v.gr img{max-height:none;cursor:zoom-out}.pr-foto-bt{position:absolute;top:14px;right:14px;display:flex;gap:6px}   /* v3.95: – minimizar · ✕ quitar */
 .pr-sig{display:flex;gap:10px;margin-top:12px}.pr-sig>span{flex:1;display:flex;min-width:0}.pr-sig>span:empty{display:none}
 .pr-sig>span .btn{flex:1;padding:14px 12px;font-size:16px;background:var(--presu);color:var(--presu-ink);box-shadow:none}   /* azul: es un paso del presupuesto, no plata */
 #prPlantA{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--presu)}
@@ -450,13 +450,13 @@ main{padding:28px 40px 48px;min-width:0;max-width:1400px}
 .pr-sig #prMasA{flex:0 0 auto;padding:12px 16px}.pr-sig>span:empty + #prMasA{flex:1}
 #tab-presu:not(.acc-ab) .pr-acc{display:none}
 /* v3.95 · foto a la izquierda (fija al bajar), todo lo del presupuesto a la derecha */
-#tab-presu .venta{grid-template-columns:minmax(0,.95fr) minmax(440px,1.15fr)}
-#tab-presu .col-izq .pr-foto{position:sticky;top:12px;z-index:1;background:var(--surface)}
+#tab-presu .venta{grid-template-columns:minmax(0,.95fr) minmax(440px,1.15fr);align-items:stretch}#tab-presu .col-izq{align-content:start}#tab-presu .venta > .card{align-self:start}   /* la columna izquierda llega hasta abajo: la foto la acompaña al bajar */
+#tab-presu .col-izq .pr-foto{position:sticky;top:12px;background:var(--surface)}#tab-presu.con-foto .col-izq > .card:not(.pr-foto){display:none}
 #tab-presu .pr-foto-v img{max-height:calc(100vh - 120px)}#tab-presu .pr-foto-v.gr img{max-height:none}
 #tab-presu .order-h .pr-tipo-h{margin:0;padding:3px;gap:3px;background:rgba(255,255,255,.16);border-radius:8px;display:inline-flex;flex:0 0 auto}
 #tab-presu .order-h .pr-tipo-h button{flex:0 0 auto;padding:4px 10px;font-size:12px;border:0;background:none;color:var(--presu-ink);white-space:nowrap}
 #tab-presu .order-h .pr-tipo-h button[aria-pressed="true"]{background:var(--surface);color:var(--presu)}
-#tab-presu .form2.pr-datos{grid-template-columns:1.15fr 1fr 1.1fr 1fr;gap:8px;margin-bottom:10px}#tab-presu.comun .form2.pr-datos{grid-template-columns:1fr 1fr}#tab-presu .pr-datos label{font-size:12px;min-width:0}#tab-presu .pr-datos input{min-width:0;width:100%}
+#tab-presu .form2.pr-datos,#tab-presu .form2.pr-quien{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}#tab-presu .form2.pr-quien{margin:12px 0 0}#tab-presu.comun .form2.pr-datos{display:none}#tab-presu .pr-datos label{font-size:12px;min-width:0}#tab-presu .pr-datos input{min-width:0;width:100%}
 #tab-presu .venta > .card > .order-h > div:nth-child(2) span,#tab-presu .venta > .card > .order-h .nev{white-space:nowrap}#tab-presu .venta > .card > .order-h .nev{display:block}#tab-presu .venta > .card > .order-h{gap:8px}#tab-presu .venta > .card > .order-h .badge{display:none}#tab-presu .order-h .pr-tipo-h button{padding:4px 8px}
 #tab-presu .venta > .card .searchbox{margin-bottom:6px}#tab-presu .venta > .card .results{margin:0 0 8px}
 #tab-presu .venta > .card .pr-mas{margin:10px 0 0}

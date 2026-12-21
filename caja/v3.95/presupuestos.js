@@ -134,16 +134,18 @@ function renderPresu(){
   renderGuardados();
 }
 /* v3.94 · 📷 FOTO DE LA LISTA para comparar mientras se carga o se arma. Solo en memoria: al recargar la caja se va */
-const fotos = new Map();
+const fotos = new Map(), fotoMin = new Set();                                                 // v3.95: minimizada = se guarda pero no se ve
 function renderFoto(){
   const u = pr && fotos.get(pr.id);
-  $("#prFotoV").hidden = !u; $("#prFotoE").hidden = !!u;
+  const min = !!u && fotoMin.has(pr.id);
+  $("#prFotoV").hidden = !u || min; $("#prFotoE").hidden = !!u; $("#prFotoB").hidden = !min;
+  $("#tab-presu").classList.toggle("con-foto", !!u && !min);                                          // v3.95: con foto, la columna es solo la foto (foco en pasarla a presupuesto)
   if(u && $("#prFotoI").src !== u){ $("#prFotoI").src = u; $("#prFotoV").classList.remove("gr"); }
 }
 function fotoPoner(f){
   if(!f || !/^image\//.test(f.type)){ toast("Eso no es una imagen"); return; }
   if(!pr) return; const v = fotos.get(pr.id); if(v) URL.revokeObjectURL(v);
-  fotos.set(pr.id, URL.createObjectURL(f)); renderFoto(); toast("📷 Foto de la lista a la vista (no se guarda)");
+  fotos.set(pr.id, URL.createObjectURL(f)); fotoMin.delete(pr.id); renderFoto(); toast("📷 Foto de la lista a la vista (no se guarda)");
 }
 const fz = $("#prFoto");
 ["dragenter","dragover"].forEach(ev => fz.addEventListener(ev, e => { e.preventDefault(); fz.classList.add("sobre"); }));
@@ -155,6 +157,8 @@ document.addEventListener("paste", e => {
   if(!it) return; e.preventDefault(); fotoPoner(it.getAsFile());
 });
 $("#prFotoI").onclick = () => $("#prFotoV").classList.toggle("gr");
+$("#prFotoM").onclick = () => { if(pr){ fotoMin.add(pr.id); renderFoto(); } };
+$("#prFotoB").onclick = () => { if(pr){ fotoMin.delete(pr.id); renderFoto(); } };
 $("#prFotoX").onclick = () => { const v = pr && fotos.get(pr.id); if(v){ URL.revokeObjectURL(v); fotos.delete(pr.id); } renderFoto(); };
 /* v3.94 · lo que está en «Más datos» se ve resumido en la línea (nada queda escondido) */
 function renderMas(){
