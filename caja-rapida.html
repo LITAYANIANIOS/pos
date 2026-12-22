@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
-  CAJA · DA BOX · Lita & Añaños · v3.92 (📥 pedidos de todas las PC) · v3.91 (💳 5x: cierre sin lote) · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
-  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.92/ :
+  CAJA · DA BOX · Lita & Añaños · v3.96 (💳 QR Nación, búsqueda pegada, cierre con casilla del lote) · v3.95 (📝 foto a la izquierda, datos y buscador a la derecha) · v3.94 (📝 presupuestos más simples) · v3.93 (🧾 factura ARCA, piloto Falcon) · v3.92 (📥 pedidos de todas las PC) · v3.91 (💳 5x: cierre sin lote) · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
+  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.96/ :
     caja.css · qrcode.js · nucleo.js · venta.js · ticket.js · barra.js · presupuestos.js · copias.js · cierre.js · conexion.js · reloj.js · arranque.js
-  caja-beta.html y caja-rapida.html son el MISMO archivo: la beta prueba una carpeta nueva (ej. caja/v3.92/);
+  caja-beta.html y caja-rapida.html son el MISMO archivo: la beta prueba una carpeta nueva (ej. caja/v3.93/);
   pasarla a las sucursales = subir este mismo archivo como caja-rapida.html. Volver atrás = volver a la carpeta anterior.
 -->
 <html lang="es-AR">
@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f6c445">
 <script>/* tema antes de pintar, para que no parpadee */try{const t=localStorage.getItem("caja.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;900&display=swap">
-<link rel="stylesheet" href="caja/v3.92/caja.css">
+<link rel="stylesheet" href="caja/v3.96/caja.css">
 </head>
 <body>
 
@@ -159,40 +159,20 @@
 <section id="tab-presu" hidden>
   <div class="venta">
     <div class="col-izq">
+    <div class="card pr-foto" id="prFoto" tabindex="0" aria-label="Foto de la lista: arrastrala o pegala con Ctrl+V">   <!-- v3.95: primera de la columna, fija al bajar · v3.94 · 📷 solo en esta pantalla, no se guarda -->
+      <div class="pr-foto-v" id="prFotoV" hidden><img id="prFotoI" alt="Foto de la lista"><span class="pr-foto-bt"><button class="btn sm" id="prFotoM" type="button" title="Achicar la foto sin perderla">– Minimizar</button><button class="btn sm" id="prFotoX" type="button" title="Sacar la foto (hay que volver a pegarla)">✕ Quitar</button></span></div>
+      <button class="calc-h" id="prFotoB" type="button" hidden><span>📷 Foto de la lista <small class="note">· minimizada</small></span><span class="fl">▸ Ver</span></button>   <!-- v3.95 -->
+      <label class="pr-foto-e" id="prFotoE">📷 <b>Foto de la lista</b><small>Arrastrala acá o pegala con <kbd>Ctrl</kbd>+<kbd>V</kbd> · o tocá para elegirla</small><input type="file" id="prFotoF" accept="image/*" hidden></label>
+    </div>
     <div class="card calc">                                                               <!-- v3.83 -->
       <button class="calc-h" id="prPed" type="button"><span>📥 Llegó un pedido <small class="note">· primer paso: nombre y teléfono</small></span><span class="fl">＋</span></button>
-      <div class="pr-ped" id="prPedBox" hidden><b>📥 Por presupuestar</b> <span class="pill" id="prPedN" hidden>0</span> <small class="note">por orden de llegada · todas las PC</small><ul class="pr-guard" id="prPedL"></ul></div>
-    </div>
-    <div class="card">
-      <div class="seg pr-tipo" id="prTipo" role="group" aria-label="Tipo de presupuesto"><button type="button" data-t="lista" aria-pressed="true">📚 Lista escolar</button><button type="button" data-t="comun" aria-pressed="false">📝 Común</button></div>   <!-- v3.90 -->
-      <div class="form2">
-        <label>Cliente <input id="prCli" list="prCliL" autocomplete="off" spellcheck="false" placeholder="Ej: Laura Gómez"><small class="pr-hint" id="prCliD" hidden></small></label>
-        <label>Teléfono <input id="prTel" inputmode="tel" autocomplete="off" placeholder="Ej: 336 4123456"><small class="pr-hint" id="prCliH" hidden></small></label>
-        <label class="solo-lista">Escuela <input id="prEsc" list="prEscL" autocomplete="off" spellcheck="false" placeholder="Ej: San José"></label>
-        <label class="solo-lista">Sala / grado <input id="prSala" list="prSalaL" autocomplete="off" spellcheck="false" placeholder="Ej: Sala de 4"><small class="pr-hint">Sala 3 = 1ª sección · 4 = 2ª · 5 = 3ª</small></label>
-        <label>Nota <input id="prNota" autocomplete="off" placeholder="Ej: colores, retira el sábado"></label>
-        <label class="solo-lista">Listas iguales <input id="prN" inputmode="numeric" autocomplete="off" value="1"></label>
-        <label class="solo-lista">Retira en <select id="prRet"><option value="FALCON">Falcon</option><option value="NACION">Nación</option><option value="MORENO">Moreno</option><option value="SOMISA">Somisa</option><option value="ENVIO">🚚 Envío programado</option></select></label>
-        <label class="solo-lista" id="prDirL" hidden>Dirección de envío <input id="prDir" autocomplete="off" spellcheck="false" placeholder="Ej: Belgrano 123, barrio Centro"></label>
-      </div>
-      <datalist id="prEscL"></datalist><datalist id="prCliL"></datalist><datalist id="prSalaL"></datalist>
-      <div class="pr-aviso pr-plant solo-lista" id="prPlant" hidden></div>
-      <label class="pr-vence">Válido hasta <span class="note">opcional</span> <input type="date" id="prVence"> <button class="btn sm" id="prSinFecha" hidden>Quitar</button></label>
-      <div class="searchbox" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="pq" class="search" autocomplete="off" spellcheck="false" placeholder="Buscar producto o código…  (ej: 3*cuaderno)" aria-label="Buscar producto para el presupuesto"></div>
-      <ul class="results" id="pResults" role="listbox"></ul>
-      <div class="hint">
-        <span><kbd>↑</kbd> <kbd>↓</kbd> elegir</span>
-        <span><kbd>Enter</kbd> agregar</span>
-        <span><kbd>3*</kbd> antes = cantidad</span>
-        <span>Si no está: <b>ítem libre</b> con precio</span>
-      </div>
+      <div class="pr-ped" id="prPedBox" hidden><b>📥 Por presupuestar</b> <span class="pill" id="prPedN" hidden>0</span> <small class="note">por orden de llegada · todas las PC</small><ul class="pr-guard" id="prPedL"></ul><button class="pr-ped-m" id="prPedM" type="button" hidden></button></div>   <!-- v3.94 -->
     </div>
     <div class="card calc">                                                               <!-- v3.80 -->
       <button class="calc-h" id="prAV" type="button"><span>📋 Para avisar hoy <small class="note">· WhatsApp pendientes</small></span><span class="pill" id="prAVN" hidden>0</span><span class="fl">›</span></button>
     </div>
     <div class="card calc">                                                               <!-- v3.78 -->
-      <button class="calc-h" id="prTP" type="button"><span>📦 Total a preparar <small class="note">· todas las listas señadas sin armar</small></span><span class="fl">›</span></button>
+      <button class="calc-h" id="prTP" type="button"><span>📦 Por armar <small class="note">· listas señadas, la más vieja primero</small></span><span class="fl">›</span></button>
     </div>
     <div class="card calc">
       <button class="calc-h" id="prGToggle" aria-expanded="false"><span>📂 Guardados en esta PC</span><span class="pill" id="prGN">0</span><span class="fl" id="prGFl">▸</span></button>
@@ -203,28 +183,55 @@
     </div>
 
     <div class="card">
-      <div class="order-h"><div class="badge y">📝</div><div><b>Presupuesto</b><small class="nev">no es venta</small><span id="prCount">Sin productos</span></div><button class="btn sm solo-lista" id="prOtra" title="Otra lista para el mismo cliente">＋ Otra lista</button><button class="btn sm solo-lista" id="prPlantG" type="button" title="Guardar como plantilla de esa escuela y sala" aria-label="Guardar como plantilla">📚</button><button class="btn sm" id="prGuardarB" title="Guardar en esta PC y en la planilla">💾 Guardar</button><button class="btn sm" id="prNuevo">＋ Nuevo</button></div>
+      <div class="order-h"><div class="badge y">📝</div><div><b>Presupuesto</b><small class="nev">no es venta</small><span id="prCount">Sin productos</span></div><div class="seg pr-tipo pr-tipo-h" id="prTipo" role="group" aria-label="Tipo de presupuesto"><button type="button" data-t="lista" aria-pressed="true">📚 Lista escolar</button><button type="button" data-t="comun" aria-pressed="false">📝 Común</button></div>   <!-- v3.90 --><button class="btn sm solo-lista" id="prOtra" title="Otra lista para el mismo cliente">＋ Otra lista</button><button class="btn sm solo-lista" id="prPlantG" type="button" hidden title="Guardar como plantilla de esa escuela y sala" aria-label="Guardar como plantilla">📚</button><button class="btn sm" id="prGuardarB" hidden title="Guardar en esta PC y en la planilla">💾 Guardar</button><button class="btn sm" id="prNuevo">＋ Nuevo</button></div>
       <div class="pr-aviso pr-seg" id="prSeguir" hidden></div>
       <div class="pr-aviso pr-est" id="prEst" hidden></div>
+      <div class="form2 pr-datos solo-lista">   <!-- v3.95: escuela y sala arriba: con eso aparece la plantilla y se copia la foto -->
+        <label class="solo-lista">Escuela <input id="prEsc" list="prEscL" autocomplete="off" spellcheck="false" placeholder="Ej: San José"></label>
+        <label class="solo-lista">Sala / grado <input id="prSala" list="prSalaL" autocomplete="off" spellcheck="false" placeholder="Ej: Sala de 4" title="Sala 3 = 1ª sección · 4 = 2ª · 5 = 3ª"></label>
+      </div>
+      <datalist id="prEscL"></datalist><datalist id="prCliL"></datalist><datalist id="prSalaL"></datalist>
+      <div class="pr-aviso pr-plant solo-lista" id="prPlant" hidden></div>
+      <div class="searchbox"><svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="pq" class="search" autocomplete="off" spellcheck="false" placeholder="Buscar producto o código…  (ej: 3*cuaderno)" aria-label="Buscar producto para el presupuesto"></div>
+      <ul class="results" id="pResults" role="listbox"></ul>
+      <div class="pr-aviso pr-plant solo-lista" id="prPlantA" hidden></div>   <!-- v3.94 -->
       <div class="pr-aviso" id="prAviso" hidden></div>
       <ul class="lines" id="prLines"></ul>
-      <div class="empty" id="prEmpty">🔍 Buscá productos a la izquierda.<br><small>Se guarda en esta PC y en la planilla: lo encuentran todas las sucursales.</small></div>
+      <div class="empty" id="prEmpty">🔍 Buscá productos arriba, mirando la foto de la lista.<br><small>Se guarda en esta PC y en la planilla: lo encuentran todas las sucursales.</small></div>
       <div class="total"><span id="prTotL">Total</span><b id="prTot">$ 0</b></div>
       <div class="pr-desc">
         <label>💵 Efectivo <span class="solo-lista">−<input id="prDE" inputmode="decimal" autocomplete="off" placeholder="0">%</span><span class="solo-comun" id="prDEc"></span></label><b id="prEfe">—</b>
         <label>🏦 Transferencia <span class="solo-lista">−<input id="prDT" inputmode="decimal" autocomplete="off" placeholder="0">%</span><span class="solo-comun" id="prDTc"></span></label><b id="prTra">—</b>
       </div>
+      <div class="form2 pr-quien">   <!-- v3.95: ¿para quién? va al final: primero se convierte la foto en presupuesto -->
+        <label>Cliente <input id="prCli" list="prCliL" autocomplete="off" spellcheck="false" placeholder="Ej: Laura Gómez"><small class="pr-hint" id="prCliD" hidden></small></label>
+        <label>Teléfono <input id="prTel" inputmode="tel" autocomplete="off" placeholder="Ej: 336 4123456"><small class="pr-hint" id="prCliH" hidden></small></label>
+      </div>
+      <details class="pr-mas" id="prMas"><summary><span>Más datos</span> <small class="note" id="prMasS"></small></summary>   <!-- v3.94 -->
+      <div class="form2">
+        <label>Nota <input id="prNota" autocomplete="off" placeholder="Ej: colores, retira el sábado"></label>
+        <label class="solo-lista">Listas iguales <input id="prN" inputmode="numeric" autocomplete="off" value="1"></label>
+        <label class="solo-lista">Retira en <select id="prRet"><option value="FALCON">Falcon</option><option value="NACION">Nación</option><option value="MORENO">Moreno</option><option value="SOMISA">Somisa</option><option value="ENVIO">🚚 Envío programado</option></select></label>
+        <label class="solo-lista" id="prDirL" hidden>Dirección de envío <input id="prDir" autocomplete="off" spellcheck="false" placeholder="Ej: Belgrano 123, barrio Centro"></label>
+      </div>
+      <label class="pr-vence">Válido hasta <span class="note">opcional</span> <input type="date" id="prVence"> <button class="btn sm" id="prSinFecha" hidden>Quitar</button></label>
+      </details>
+      <div class="pr-sig" id="prSig"><span id="prSigB"></span><button class="btn" id="prMasA" type="button" aria-expanded="false">⋯ Más</button></div>   <!-- v3.94: el próximo paso, grande -->
       <div class="pr-acc">                                                                <!-- v3.77: 2 filas de 3 -->
         <button class="btn" id="prWA" type="button" title="Mensajes de WhatsApp con el nombre y los montos (queda anotado)">📲 WhatsApp</button>
         <button class="btn" id="prImg" type="button" title="Como imagen: con los datos del cliente o para compartir (sin datos)">🖼️ Imagen</button>
         <button class="btn" id="prPrint" type="button" title="Hoja A4 con los datos del cliente">🖨️ Imprimir</button>
         <button class="btn" id="prWa" type="button" hidden>💬 WhatsApp</button>
-      </div>
-      <div class="pr-acc">
         <button class="btn solo-lista" id="prArm" type="button" hidden title="Marcar lo que falta al armar la lista">📦 Armado</button>
         <button class="btn solo-lista" id="prSena" type="button">💰 Señar</button>
+        <button class="btn solo-lista" id="prSinSena" type="button" title="Amigos y clientes a los que no se les pide seña: queda señado sin cobrar">🤝 Sin seña</button>   <!-- v3.95 -->
         <button class="btn solo-lista" id="prNotaP" type="button">🧾 Nota de pedido</button>
+      </div>
+      <div class="pr-acc pr-danger" id="prDanger">   <!-- v3.95: deshacer, aparte y chico -->
+        <button class="btn pr-no" id="prNoLleva" type="button" hidden title="Se cobró como entregada pero no se la llevó: vuelve a Pagada y a 📦 Por armar">↩ No se la llevó</button>   <!-- v3.95 -->
         <button class="btn pr-no" id="prNoAc" type="button">❌ No aceptó</button>
+        <button class="btn pr-no" id="prVaciar" type="button" hidden title="Saca todos los productos; los datos del cliente quedan">🗑️ Vaciar</button>   <!-- v3.95 -->
       </div>
       <div class="pr-aviso" id="prGrp" hidden></div>
       <div class="bar2" id="prVentaBar"></div>
@@ -347,14 +354,14 @@
       <p class="note" id="cGastosInfo"></p>
       <h4>Efectivo en caja</h4>
       <table class="billetes" id="tBilletes"></table>
-      <p class="note">💳 Antes de cerrar, hacé el <b>cierre de lote en el posnet</b> (sin cierre, Payway no paga las tarjetas). No hace falta anotar el total.</p>
-      <button class="btn teal big" id="bComparar">Comparar con el sistema</button>
+      <p class="note">💳 Antes de cerrar, hacé el <b>cierre de lote en el posnet</b> (sin cierre, Payway no paga las tarjetas). No hace falta anotar el total: al terminar, marcás la casilla.</p>
+      <button class="btn primary big" id="bComparar">Comparar con el sistema</button>
     </div>
 
     <div class="card cierre-guia" aria-hidden="true">
       <h3><span>2 · Resultado</span></h3>
       <p class="note">Cuando termines de contar, tocá <b>Comparar con el sistema</b>: acá vas a ver lo esperado, lo contado y la diferencia de efectivo y posnet.</p>
-      <ol class="note" style="padding-left:18px;margin:0"><li>Poné el fondo inicial (el cambio con el que abriste).</li><li>Contá los billetes: cantidad de cada uno.</li><li>Hacé el cierre de lote en el posnet (no se anota).</li></ol>
+      <ol class="note" style="padding-left:18px;margin:0"><li>Poné el fondo inicial (el cambio con el que abriste).</li><li>Contá los billetes: cantidad de cada uno.</li><li>Hacé el cierre de lote en el posnet y marcá la casilla al final.</li></ol>
     </div>
     <div class="card" id="cResultado" hidden>
       <h3><span>2 · Resultado</span><span class="pill" id="cOrigen"></span></h3>
@@ -364,6 +371,7 @@
       <div class="bar2">
         <button class="btn" id="bCorregir">Corregir conteo</button>
       </div>
+      <label class="check" id="cLoteBox" hidden><input type="checkbox" id="cLote"> 💳 Ya hice el cierre de lote en el posnet</label>   <!-- v3.96 -->
       <div class="bar2"><button class="btn primary" id="bConfCierre">Confirmar e imprimir</button></div>
     </div>
   </div>
@@ -581,10 +589,21 @@
 <!-- v3.78 · 📦 total a preparar -->
 <div class="overlay" id="tpOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tpTit" style="max-width:720px">
-    <h2 id="tpTit">📦 Total a preparar</h2>
+    <h2 id="tpTit">📦 Por armar</h2>
     <p class="note" id="tpInfo"></p>
-    <div class="tp-tabla" id="tpTabla"></div>
-    <div class="bar2"><button class="btn" id="tpPrint" type="button">🖨️ Imprimir</button><button class="btn" id="tpClose" type="button">Cerrar <kbd>Esc</kbd></button></div>
+    <ul class="pr-guard tp-lis" id="tpLis"></ul>   <!-- v3.95: primero las listas, por orden de seña -->
+    <details class="pr-mas" id="tpTot"><summary><span>🛒 Total de productos</span> <small class="note">· para comprar o reponer</small></summary>
+    <div class="tp-tabla" id="tpTabla"></div></details>
+    <div class="bar2"><button class="btn" id="tpPrint" type="button">🖨️ Imprimir total</button><button class="btn" id="tpClose" type="button">Cerrar <kbd>Esc</kbd></button></div>
+  </div>
+</div>
+<!-- v3.95 · 💳 lista pagada entera antes de armarla (promos bancarias) -->
+<div class="overlay" id="llOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="llTit" style="max-width:560px">
+    <h2 id="llTit">📦 ¿Se lleva la lista ahora?</h2>
+    <p id="llTxt"></p>
+    <p class="note">Si la paga ahora para aprovechar una promo del banco y la retira después, elegí <b>No</b>: queda pagada en 📦 Por armar y al retirar no se cobra de nuevo.</p>
+    <div class="bar2"><button class="btn" id="llSi" type="button">✅ Sí, se la lleva ahora</button><button class="btn primary" id="llNo" type="button">💳 No: la paga y queda para armar</button></div>
   </div>
 </div>
 <!-- v3.74 · 📥 traer un presupuesto a la venta -->
@@ -736,16 +755,17 @@
   <svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 12 L8 9 L30 1 L33 4 L11 12 Z" fill="#f6c445" stroke="#1f2a24" stroke-width="1.2"/><path d="M2 12 L8 9 L11 12 Z" fill="#e8c9a0" stroke="#1f2a24" stroke-width="1"/><path d="M2 12 L4 11 L5 12 Z" fill="#1f2a24"/><path d="M30 1 L33 4" stroke="#e46b6b" stroke-width="3"/></svg></div></div>
 
 <script src="comun/etiquetas.js?v=2"></script>   <!-- v3.84 · 🏷️ diseño y dibujo de las etiquetas (el mismo que el panel) -->
-<script src="caja/v3.92/qrcode.js"></script>
-<script src="caja/v3.92/nucleo.js"></script>
-<script src="caja/v3.92/venta.js"></script>
-<script src="caja/v3.92/ticket.js"></script>
-<script src="caja/v3.92/barra.js"></script>
-<script src="caja/v3.92/presupuestos.js"></script>
-<script src="caja/v3.92/copias.js"></script>
-<script src="caja/v3.92/cierre.js"></script>
-<script src="caja/v3.92/conexion.js"></script>
-<script src="caja/v3.92/reloj.js"></script>
-<script src="caja/v3.92/arranque.js"></script>
+<script src="caja/v3.96/qrcode.js"></script>
+<script src="caja/v3.96/nucleo.js"></script>
+<script src="caja/v3.96/venta.js"></script>
+<script src="caja/v3.96/ticket.js"></script>
+<script src="caja/v3.96/barra.js"></script>
+<script src="caja/v3.96/presupuestos.js"></script>
+<script src="caja/v3.96/copias.js"></script>
+<script src="caja/v3.96/cierre.js"></script>
+<script src="caja/v3.96/conexion.js"></script>
+<script src="caja/v3.96/factura.js"></script>
+<script src="caja/v3.96/reloj.js"></script>
+<script src="caja/v3.96/arranque.js"></script>
 </body>
 </html>
