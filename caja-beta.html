@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  CAJA · DA BOX · Lita & Añaños · v3.95 (📝 foto a la izquierda, datos y buscador a la derecha) · v3.94 (📝 presupuestos más simples) · v3.93 (🧾 factura ARCA, piloto Falcon) · v3.92 (📥 pedidos de todas las PC) · v3.91 (💳 5x: cierre sin lote) · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
-  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.95/ :
+  CAJA · DA BOX · Lita & Añaños · v3.96 (💳 QR Nación, búsqueda pegada, cierre con casilla del lote) · v3.95 (📝 foto a la izquierda, datos y buscador a la derecha) · v3.94 (📝 presupuestos más simples) · v3.93 (🧾 factura ARCA, piloto Falcon) · v3.92 (📥 pedidos de todas las PC) · v3.91 (💳 5x: cierre sin lote) · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
+  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.96/ :
     caja.css · qrcode.js · nucleo.js · venta.js · ticket.js · barra.js · presupuestos.js · copias.js · cierre.js · conexion.js · reloj.js · arranque.js
   caja-beta.html y caja-rapida.html son el MISMO archivo: la beta prueba una carpeta nueva (ej. caja/v3.93/);
   pasarla a las sucursales = subir este mismo archivo como caja-rapida.html. Volver atrás = volver a la carpeta anterior.
@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f6c445">
 <script>/* tema antes de pintar, para que no parpadee */try{const t=localStorage.getItem("caja.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;900&display=swap">
-<link rel="stylesheet" href="caja/v3.95/caja.css">
+<link rel="stylesheet" href="caja/v3.96/caja.css">
 </head>
 <body>
 
@@ -223,11 +223,13 @@
         <button class="btn" id="prImg" type="button" title="Como imagen: con los datos del cliente o para compartir (sin datos)">🖼️ Imagen</button>
         <button class="btn" id="prPrint" type="button" title="Hoja A4 con los datos del cliente">🖨️ Imprimir</button>
         <button class="btn" id="prWa" type="button" hidden>💬 WhatsApp</button>
-      </div>
-      <div class="pr-acc">
         <button class="btn solo-lista" id="prArm" type="button" hidden title="Marcar lo que falta al armar la lista">📦 Armado</button>
         <button class="btn solo-lista" id="prSena" type="button">💰 Señar</button>
+        <button class="btn solo-lista" id="prSinSena" type="button" title="Amigos y clientes a los que no se les pide seña: queda señado sin cobrar">🤝 Sin seña</button>   <!-- v3.95 -->
         <button class="btn solo-lista" id="prNotaP" type="button">🧾 Nota de pedido</button>
+      </div>
+      <div class="pr-acc pr-danger" id="prDanger">   <!-- v3.95: deshacer, aparte y chico -->
+        <button class="btn pr-no" id="prNoLleva" type="button" hidden title="Se cobró como entregada pero no se la llevó: vuelve a Pagada y a 📦 Por armar">↩ No se la llevó</button>   <!-- v3.95 -->
         <button class="btn pr-no" id="prNoAc" type="button">❌ No aceptó</button>
         <button class="btn pr-no" id="prVaciar" type="button" hidden title="Saca todos los productos; los datos del cliente quedan">🗑️ Vaciar</button>   <!-- v3.95 -->
       </div>
@@ -352,14 +354,14 @@
       <p class="note" id="cGastosInfo"></p>
       <h4>Efectivo en caja</h4>
       <table class="billetes" id="tBilletes"></table>
-      <p class="note">💳 Antes de cerrar, hacé el <b>cierre de lote en el posnet</b> (sin cierre, Payway no paga las tarjetas). No hace falta anotar el total.</p>
-      <button class="btn teal big" id="bComparar">Comparar con el sistema</button>
+      <p class="note">💳 Antes de cerrar, hacé el <b>cierre de lote en el posnet</b> (sin cierre, Payway no paga las tarjetas). No hace falta anotar el total: al terminar, marcás la casilla.</p>
+      <button class="btn primary big" id="bComparar">Comparar con el sistema</button>
     </div>
 
     <div class="card cierre-guia" aria-hidden="true">
       <h3><span>2 · Resultado</span></h3>
       <p class="note">Cuando termines de contar, tocá <b>Comparar con el sistema</b>: acá vas a ver lo esperado, lo contado y la diferencia de efectivo y posnet.</p>
-      <ol class="note" style="padding-left:18px;margin:0"><li>Poné el fondo inicial (el cambio con el que abriste).</li><li>Contá los billetes: cantidad de cada uno.</li><li>Hacé el cierre de lote en el posnet (no se anota).</li></ol>
+      <ol class="note" style="padding-left:18px;margin:0"><li>Poné el fondo inicial (el cambio con el que abriste).</li><li>Contá los billetes: cantidad de cada uno.</li><li>Hacé el cierre de lote en el posnet y marcá la casilla al final.</li></ol>
     </div>
     <div class="card" id="cResultado" hidden>
       <h3><span>2 · Resultado</span><span class="pill" id="cOrigen"></span></h3>
@@ -369,6 +371,7 @@
       <div class="bar2">
         <button class="btn" id="bCorregir">Corregir conteo</button>
       </div>
+      <label class="check" id="cLoteBox" hidden><input type="checkbox" id="cLote"> 💳 Ya hice el cierre de lote en el posnet</label>   <!-- v3.96 -->
       <div class="bar2"><button class="btn primary" id="bConfCierre">Confirmar e imprimir</button></div>
     </div>
   </div>
@@ -752,17 +755,17 @@
   <svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 12 L8 9 L30 1 L33 4 L11 12 Z" fill="#f6c445" stroke="#1f2a24" stroke-width="1.2"/><path d="M2 12 L8 9 L11 12 Z" fill="#e8c9a0" stroke="#1f2a24" stroke-width="1"/><path d="M2 12 L4 11 L5 12 Z" fill="#1f2a24"/><path d="M30 1 L33 4" stroke="#e46b6b" stroke-width="3"/></svg></div></div>
 
 <script src="comun/etiquetas.js?v=2"></script>   <!-- v3.84 · 🏷️ diseño y dibujo de las etiquetas (el mismo que el panel) -->
-<script src="caja/v3.95/qrcode.js"></script>
-<script src="caja/v3.95/nucleo.js"></script>
-<script src="caja/v3.95/venta.js"></script>
-<script src="caja/v3.95/ticket.js"></script>
-<script src="caja/v3.95/barra.js"></script>
-<script src="caja/v3.95/presupuestos.js"></script>
-<script src="caja/v3.95/copias.js"></script>
-<script src="caja/v3.95/cierre.js"></script>
-<script src="caja/v3.95/conexion.js"></script>
-<script src="caja/v3.95/factura.js"></script>
-<script src="caja/v3.95/reloj.js"></script>
-<script src="caja/v3.95/arranque.js"></script>
+<script src="caja/v3.96/qrcode.js"></script>
+<script src="caja/v3.96/nucleo.js"></script>
+<script src="caja/v3.96/venta.js"></script>
+<script src="caja/v3.96/ticket.js"></script>
+<script src="caja/v3.96/barra.js"></script>
+<script src="caja/v3.96/presupuestos.js"></script>
+<script src="caja/v3.96/copias.js"></script>
+<script src="caja/v3.96/cierre.js"></script>
+<script src="caja/v3.96/conexion.js"></script>
+<script src="caja/v3.96/factura.js"></script>
+<script src="caja/v3.96/reloj.js"></script>
+<script src="caja/v3.96/arranque.js"></script>
 </body>
 </html>

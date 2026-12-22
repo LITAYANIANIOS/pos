@@ -11,9 +11,10 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.29
+   PANEL · DA BOX                                                 v2.30
    Para MIRAR números. Lo compartido está en comun/.
    Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores).
+   v2.30: 💳 QR Nación (caja v3.96 + script v3.72): medio aparte en Ventas (por medio de pago, filtro y detalle).
    v2.29: 🧾 Facturación (Encargado y Dueño · script v3.71 + factura.gs v1.2): lo facturado desde DA BOX en el período (total, IVA, A/B,
           notas de crédito), lista con cliente y CAE, y las fallas de la caja. Don Gestión sigue aparte.
    v2.28: espera el script v3.70 (facturación, tanda 1) · el chip se pone rojo solo si el script es MÁS VIEJO que el esperado (no si es más nuevo).
@@ -254,7 +255,7 @@ const CON_COMPRAS = ["admin","compras"];                    // roles que ven el 
 const PERIODOS = [[1,"Hoy"],[7,"7 días"],[30,"30 días"],[90,"90 días"],[365,"1 año"]];
 const enPer = () => rango ? `del ${fechaAR(rango[0])} al ${fechaAR(rango[1])}` : dias === 1 ? "hoy" : `en ${dias} días`;   // texto del período elegido
 const unDia = () => rango ? rango[0] === rango[1] : dias === 1;
-const MEDIOS = {efectivo:"💵 Efectivo", postnet:"💳 Postnet / QR", transf:"🏦 Transferencia", ctacte:"📒 Cta. cte."};
+const MEDIOS = {efectivo:"💵 Efectivo", postnet:"💳 Postnet / QR", transf:"🏦 Transferencia", qrnacion:"🟢 QR Nación", ctacte:"📒 Cta. cte."};   // v2.30: + QR Nación
 const DIAS_SEM = ["","Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const mesTxt = m => MESES[+m.slice(5,7)-1] + " " + m.slice(2,4);
@@ -649,7 +650,7 @@ function rVentas(){
   const hoy = ymd(new Date()), fHoy = filas.filter(f => f[0] === hoy), tHoy = fHoy.reduce((a,f) => a + f[4], 0);
   const porDia = {}; filas.forEach(f => porDia[f[0]] = (porDia[f[0]] || 0) + f[4]);
   const diasConVenta = Object.keys(porDia).length;
-  const porMedio = {efectivo:0, postnet:0, transf:0, ctacte:0}; filas.forEach(f => porMedio[f[2]] = (porMedio[f[2]] || 0) + f[4]);
+  const porMedio = {efectivo:0, postnet:0, transf:0, qrnacion:0, ctacte:0}; filas.forEach(f => porMedio[f[2]] = (porMedio[f[2]] || 0) + f[4]);
   const porSuc = {}; filas.forEach(f => porSuc[f[1]] = (porSuc[f[1]] || 0) + f[4]);
 
   const V = vModo === "ventas";
@@ -1153,7 +1154,7 @@ sbDest = DESTINOS.includes(leerLS("sbDest", "")) ? leerLS("sbDest", "") : "Juani
    ===================================================================== */
 const BANDERAS = {"efectivo":"💵 era efectivo", "tarde":"⏱ anulada tarde", "post-cierre":"🔒 después del cierre", "otra-pc":"👥 la anuló otro",
                   "efe→otro":"💵→ salió de efectivo", "genérico alto":"📦 genéricos altos"};
-const medioTxt = m => MEDIOS[m] || MEDIOS[{"Efectivo":"efectivo","Postnet / QR":"postnet","Transferencia":"transf","Cta. cte.":"ctacte"}[m]] || esc(m || "—");
+const medioTxt = m => MEDIOS[m] || MEDIOS[{"Efectivo":"efectivo","Postnet / QR":"postnet","Transferencia":"transf","QR Nación":"qrnacion","Cta. cte.":"ctacte"}[m]] || esc(m || "—");
 const bandTxt = b => (b || []).map(x => `<span class="pill bad">${esc(BANDERAS[x] || x)}</span>`).join(" ");
 let ctSolo = true, ctCajero = null;
 /* control: {anulaciones:[tsVenta, tsAnul, suc, cajero venta, quién anuló, medio, total, venta N°, banderas[]],
