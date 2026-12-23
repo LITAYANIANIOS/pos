@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  CAJA · DA BOX · Lita & Añaños · v3.96 (💳 QR Nación, búsqueda pegada, cierre con casilla del lote) · v3.95 (📝 foto a la izquierda, datos y buscador a la derecha) · v3.94 (📝 presupuestos más simples) · v3.93 (🧾 factura ARCA, piloto Falcon) · v3.92 (📥 pedidos de todas las PC) · v3.91 (💳 5x: cierre sin lote) · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
-  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.96/ :
+  CAJA · DA BOX · Lita & Añaños · v3.97 (🧾 nota de crédito al anular, cliente por nombre en la factura) · v3.96 (💳 QR Nación, búsqueda pegada, cierre con casilla del lote) · v3.95 (📝 foto a la izquierda, datos y buscador a la derecha) · v3.94 (📝 presupuestos más simples) · v3.93 (🧾 factura ARCA, piloto Falcon) · v3.92 (📥 pedidos de todas las PC) · v3.91 (💳 5x: cierre sin lote) · v3.90 (📝 presupuesto común) · v3.89 (5w: caja dividida)
+  Este archivo es solo el esqueleto (pantallas). Estilos y código están en caja/v3.97/ :
     caja.css · qrcode.js · nucleo.js · venta.js · ticket.js · barra.js · presupuestos.js · copias.js · cierre.js · conexion.js · reloj.js · arranque.js
   caja-beta.html y caja-rapida.html son el MISMO archivo: la beta prueba una carpeta nueva (ej. caja/v3.93/);
   pasarla a las sucursales = subir este mismo archivo como caja-rapida.html. Volver atrás = volver a la carpeta anterior.
@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f6c445">
 <script>/* tema antes de pintar, para que no parpadee */try{const t=localStorage.getItem("caja.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;900&display=swap">
-<link rel="stylesheet" href="caja/v3.96/caja.css">
+<link rel="stylesheet" href="caja/v3.97/caja.css">
 </head>
 <body>
 
@@ -755,17 +755,17 @@
   <svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 12 L8 9 L30 1 L33 4 L11 12 Z" fill="#f6c445" stroke="#1f2a24" stroke-width="1.2"/><path d="M2 12 L8 9 L11 12 Z" fill="#e8c9a0" stroke="#1f2a24" stroke-width="1"/><path d="M2 12 L4 11 L5 12 Z" fill="#1f2a24"/><path d="M30 1 L33 4" stroke="#e46b6b" stroke-width="3"/></svg></div></div>
 
 <script src="comun/etiquetas.js?v=2"></script>   <!-- v3.84 · 🏷️ diseño y dibujo de las etiquetas (el mismo que el panel) -->
-<script src="caja/v3.96/qrcode.js"></script>
-<script src="caja/v3.96/nucleo.js"></script>
-<script src="caja/v3.96/venta.js"></script>
-<script src="caja/v3.96/ticket.js"></script>
-<script src="caja/v3.96/barra.js"></script>
-<script src="caja/v3.96/presupuestos.js"></script>
-<script src="caja/v3.96/copias.js"></script>
-<script src="caja/v3.96/cierre.js"></script>
-<script src="caja/v3.96/conexion.js"></script>
-<script src="caja/v3.96/factura.js"></script>
-<script src="caja/v3.96/reloj.js"></script>
-<script src="caja/v3.96/arranque.js"></script>
+<script src="caja/v3.97/qrcode.js"></script>
+<script src="caja/v3.97/nucleo.js"></script>
+<script src="caja/v3.97/venta.js"></script>
+<script src="caja/v3.97/ticket.js"></script>
+<script src="caja/v3.97/barra.js"></script>
+<script src="caja/v3.97/presupuestos.js"></script>
+<script src="caja/v3.97/copias.js"></script>
+<script src="caja/v3.97/cierre.js"></script>
+<script src="caja/v3.97/conexion.js"></script>
+<script src="caja/v3.97/factura.js"></script>
+<script src="caja/v3.97/reloj.js"></script>
+<script src="caja/v3.97/arranque.js"></script>
 </body>
 </html>
