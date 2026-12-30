@@ -11,9 +11,12 @@
 <script>/* tema ☀️/🌙 elegido (compartido: panel, faltantes, proveedores) antes de pintar, para que no parpadee */try{const t=localStorage.getItem("dabox.tema")||localStorage.getItem("falt.tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.theme=t==="claro"?"light":"dark"}catch(e){}</script>
 <style>
 /* =====================================================================
-   PANEL · DA BOX                                                 v2.30
+   PANEL · DA BOX                                                 v2.31
    Para MIRAR números. Lo compartido está en comun/.
-   Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores).
+   Cada clave ve sus secciones: Encargado (todo), Dueño (ventas y meses), Compras (Joa y Vivi: productos, listas, faltantes, proveedores; Joa además precios).
+   v2.31: 🏷️ PRECIOS en el panel de Joa (script v3.73): es su primera sección y arranca ahí. Lo habilita la planilla según la clave
+          (Vivi no la ve; con un script anterior, tampoco Joa). Sus cambios quedan como "Compras" en Últimos cambios. Sin 💰 Sobres.
+          Los clientes de 🧾 Facturación en los datos de prueba pasan a ser inventados (el repo es público).
    v2.30: 💳 QR Nación (caja v3.96 + script v3.72): medio aparte en Ventas (por medio de pago, filtro y detalle).
    v2.29: 🧾 Facturación (Encargado y Dueño · script v3.71 + factura.gs v1.2): lo facturado desde DA BOX en el período (total, IVA, A/B,
           notas de crédito), lista con cliente y CAE, y las fallas de la caja. Don Gestión sigue aparte.
@@ -269,7 +272,7 @@ const REFRESCO_MIN = 5;                                      // se actualiza sol
    ===================================================================== */
 let D = null, dias = +leerLS("dias", 30) || 30, suc = "TODAS", tab = null, cargando = false, rango = null;   // rango: [desde, hasta] (yyyy-mm-dd) o null
 /* v2.18 · ⚡ el login trae solo lo liviano; 💳 Cobros y 🔍 Control (lo pesado: banco, QR, Payway) se piden al abrirlos */
-const PANEL_V = "2.29", SCRIPT_ESPERADO = "3.71";   // v2.27 · versiones a la vista: subir las dos al entregar una tanda
+const PANEL_V = "2.31", SCRIPT_ESPERADO = "3.73";   // v2.27 · versiones a la vista: subir las dos al entregar una tanda
 const PESADAS = ["cobros","control"], LIVIANAS = "vivo,ventas,mensual,cierres,sobres,productos,facturas";   // v2.29: + facturas
 const ESPERA = {_tiempo: 90000, _sinReintento: 1};          // hasta 90 s, sin reintento automático (el reintento duplicaba el trabajo de la planilla)
 const perParams = () => rango ? {dias, desde:rango[0], hasta:rango[1]} : {dias};
@@ -322,7 +325,7 @@ function armarNav(){
   if(CON_COMPRAS.includes(D.rol)) secs.push("falt");                                        // v2.24: 📝 Faltantes adentro (o en otra ventana, a elección)
   if(CON_COMPRAS.includes(D.rol)) secs.push("prov");
   if(["admin","dueno"].includes(D.rol)) secs.push("horas");                                  // v2.23: ⏱ Horas (Juani solo mira)                                        // v2.13: 📝 Faltantes se abre en otra pestaña (botón en la barra)                                  // se abren acá adentro con la misma clave (faltantes.html y proveedores.html)
-  if(D.rol === "compras"){ secs.sort((a, b) => (a === "productos") - (b === "productos")); if(!tab) tab = "prov"; }   // Joa arranca en Faltantes
+  if(D.rol === "compras"){ secs.sort((a, b) => (a === "productos") - (b === "productos")); if(!tab) tab = secs.includes("precios") ? "precios" : "prov"; }   // v2.31: Joa arranca en 🏷️ Precios (si la planilla se lo habilita); Vivi, en 💲 Proveedores
   if(!secs.includes(tab)) tab = secs[0];
   $("#nav").innerHTML = secs.map(s => `<button role="tab" data-s="${s}" aria-selected="${s===tab}"><i class="emo">${SECCIONES[s][0]}</i>${SECCIONES[s][1]}</button>`).join("")
     ;   // v2.24: el botón suelto "Faltantes ↗" pasó adentro de la sección 📝 Faltantes
@@ -1886,8 +1889,8 @@ function datosDemo(){
   control.transfSinBanco.push(["Luka", "MORENO", 2, 18500], ["Mica", "SOMISA", 1, 7200]);
   const facturas = {hay:true, fallas:[[ahora - 5400e3, "FALCON", "Delfi", "FAL1-demo9", "ARCA no respondió: queda en cola"]], filas:[
     [ahora - 3600e3, "FALCON", "Factura B", "00005-00000004", 5000, 4132.23, 867.77, "Consumidor final", "", "Joa", "FAL1-d1", "86518580057131", "prod", "caja", "28/12/2026"],
-    [ahora - 7200e3, "FALCON", "Factura A", "00005-00000001", 121000, 100000, 21000, "EMPRESA DE PRUEBA S.A.", "CUIT 30718519361", "Delfi", "FAL1-d2", "86518580057129", "prod", "caja", "28/12/2026"],
-    [ahora - 9000e3, "FALCON", "Factura B", "00005-00000003", 58467.36, 48320.13, 10147.23, "MUTUAL METALURGICA SAN NICOLAS", "CUIT 30560632718", "Joa", "FAL1-d3", "86518580057130", "prod", "caja", "28/12/2026"],
+    [ahora - 7200e3, "FALCON", "Factura A", "00005-00000001", 121000, 100000, 21000, "EMPRESA DE PRUEBA S.A.", "CUIT 30000000007", "Delfi", "FAL1-d2", "86518580057129", "prod", "caja", "28/12/2026"],
+    [ahora - 9000e3, "FALCON", "Factura B", "00005-00000003", 12100, 10000, 2100, "MUTUAL DE PRUEBA", "CUIT 30000000015", "Joa", "FAL1-d3", "86518580057130", "prod", "caja", "28/12/2026"],
     [ahora - 86400e3, "FALCON", "Factura B", "00005-00000001", 1000, 826.45, 173.55, "Consumidor final", "", "", "", "86518580057128", "prod", "prueba manual (arca-prod v1.0)", "28/12/2026"]]};
   return {rol:"admin", version:SCRIPT_ESPERADO, faltan:[], dias, generado:ahora, r, facturas, secciones:["vivo","ventas","mensual","cierres","sobres","cobros","control","productos","facturas","precios"], cobros, control, sinCierre, sobres, cobrosCC, sinFacturar,
     vivo:[["FALCON","1","Celi","08:58",0,ahora-4e4],["FALCON","2","Joa","09:05",2,ahora-9e4],["MORENO","","Manu R","08:30",0,ahora-3e4],["NACION","","Delfi","09:00",0,ahora-36e5],["SOMISA","","Luka","13:30",0,ahora-2e4]],
